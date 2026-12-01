@@ -28,8 +28,9 @@ const VersionsDropdown: React.FC = () => {
 
 		setVersion(value);
 
-		// A click on the version already shown is a pick, not a change, so the
-		// scenario comparison stays.
+		// Selecting the version already shown as selected is a selection intent
+		// (see `captureSelectionIntent`), not a change, so the scenario
+		// comparison stays.
 		if (isShownVersion) return;
 
 		// Also reset compare scenarios checkbox

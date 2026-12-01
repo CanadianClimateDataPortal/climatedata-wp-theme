@@ -161,9 +161,11 @@ const TimePeriodsControlS2D: React.FC<TimePeriodsControlS2DProps> = ({
 	 * another variable that has a different date range. Can also occur if an
 	 * invalid date range is supplied in the URL.
 	 *
-	 * A range with no matching period snaps to the first one, which nobody
-	 * picked. A range whose start matches a period gets the end of that period,
-	 * and keeps its picked flag, because the person picked that start.
+	 * A range with no matching period snaps to the first one, which the person
+	 * did not select, so `dateRangePicked` becomes false. A range whose start
+	 * matches a period gets the end of that period, and `dateRangePicked` is
+	 * left unchanged: the person may have selected the start, or this control
+	 * may have filled it in.
 	 */
 	useEffect(() => {
 		if (!periods) {

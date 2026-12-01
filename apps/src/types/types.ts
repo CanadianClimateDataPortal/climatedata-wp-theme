@@ -236,8 +236,11 @@ export interface MapState {
 		labels: number;
 	};
 	/**
-	 * Whether the person had selected an opacity, by a move of its slider or by a
-	 * valid value in a link.
+	 * Whether the person selected each opacity, by a move of its slider or
+	 * by a valid value in a link. Only a selected opacity goes into the URL.
+	 *
+	 * @see `setOpacity` in `@/features/map/map-slice`, which sets the flag.
+	 * @see `buildMapUrlParams` in `@/lib/url-params/build-map-url-params`.
 	 */
 	opacityPicked: Record<keyof MapItemsOpacity, boolean>;
 	variableList: PostData[];

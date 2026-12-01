@@ -235,6 +235,11 @@ export interface MapState {
 		mapData: number;
 		labels: number;
 	};
+	/**
+	 * Whether the person had selected an opacity, by a move of its slider or by a
+	 * valid value in a link.
+	 */
+	opacityPicked: Record<keyof MapItemsOpacity, boolean>;
 	variableList: PostData[];
 	variableListLoading: boolean;
 	mapCoordinates: MapCoordinates;

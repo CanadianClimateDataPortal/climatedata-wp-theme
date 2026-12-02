@@ -11,10 +11,10 @@
  * `selectDownloadUrlSearch`. It never reads a part of the state by its place
  * in the store, so the pins hold wherever the store keeps a value.
  *
- * The Download query carries only the dataset and the variable. One scenario
- * also pins the values that four fields of the variable show after each
- * move, read from the instance of the variable, because the query cannot
- * show them.
+ * The Download query carries only the dataset and the variable. A scenario
+ * with `expectedFieldValues` also pins the values that four fields of the
+ * variable show after each move, read from the instance of the variable,
+ * because the query cannot show them.
  *
  * They pin what the code does today. Some scenarios pin a behaviour that
  * looks wrong; their comment says so.

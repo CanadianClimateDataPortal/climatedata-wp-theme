@@ -1,6 +1,6 @@
 # `lib/url-params/`
 
-The query of the Map and Download pages, in both directions. No function here reads the store or the address bar, and none dispatches: each works only on what it is given.
+The query of the Map and Download pages, in both directions. No function here reads the store or the address bar, and none dispatches: each works on what it is given, and on the static configuration of the climate variables.
 
 - **Write.** `buildMapUrlParams` makes the query from store values, and `buildDownloadUrlParams` sets them in the list of parameters it is given. The url-sync hooks write it to the address bar, and the selectors `selectMapUrlSearch` and `selectDownloadUrlSearch` give it to the language switcher. Both call the same function, so the two cannot differ.
 - **Read.** `findDatasetFromMapUrlParams`, `parseMapOnlyFromMapUrlParams` and `parseClimateVariableFromMapUrlParams` say what a Map query means. [`hooks/use-url-sync.ts`](../../hooks/use-url-sync.ts) stores what they return. The Download page has no reader here: its hook reads the query itself.

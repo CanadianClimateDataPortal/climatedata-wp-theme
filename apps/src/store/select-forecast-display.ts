@@ -5,7 +5,7 @@ import {
 	isS2DVariableShownAsClimatology,
 	isS2DVariableShownAsForecast,
 } from '@/lib/forecast-display';
-import { selectClimateVariableInstance } from './select-climate-variable-instance';
+import { selectClimateVariableInstance } from './climate-variable-slice';
 
 /**
  * Named checks on the "Forecast Display" field, for the climate variable in

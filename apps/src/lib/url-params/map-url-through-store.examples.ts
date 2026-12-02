@@ -48,7 +48,7 @@ import {
 	setClimateVariable,
 	updateClimateVariable,
 } from '@/store/climate-variable-slice';
-import { selectClimateVariableInstance } from '@/store/select-climate-variable-instance';
+import { selectClimateVariableInstance } from '@/store/climate-variable-slice';
 import type { ClimateVariableConfigInterface } from '@/types/climate-variable-interface';
 import type {
 	MapCoordinates,

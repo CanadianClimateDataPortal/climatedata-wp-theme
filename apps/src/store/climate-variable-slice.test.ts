@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import type { RootState } from '@/app/store';
 import S2DClimateVariable from '@/lib/s2d-climate-variable';
 import type { ClimateVariableConfigInterface } from '@/types/climate-variable-interface';
-import { selectClimateVariableInstance } from './select-climate-variable-instance';
+import { selectClimateVariableInstance } from './climate-variable-slice';
 
 /**
  * Build the minimal `RootState` the selector reads. Only

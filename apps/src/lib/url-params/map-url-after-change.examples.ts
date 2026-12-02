@@ -13,9 +13,9 @@
  * Three kinds of change are covered, the ones that run with no React
  * component:
  *
- * - The person picks a version: `buildPayloadForVersionPick` and
- *   `isVersionShown` (`@/lib/version-pick`) make the two decisions, and the
- *   scenario repeats the calls of the Versions dropdown around them.
+ * - The person picks a version: `buildPayloadForVersionPick`
+ *   (`@/lib/version-pick`) says what to store, and the scenario repeats the
+ *   calls of the Versions dropdown around it.
  * - The person selects another variable: `buildConfigForSelectedClimateVariable`
  *   builds the next selection, for the Map or the Download app.
  * - The person changes one field of the current variable: the
@@ -36,7 +36,6 @@ import { buildConfigForSelectedClimateVariable } from '@/lib/build-config-for-se
 import { createClimateVariable } from '@/lib/create-climate-variable';
 import {
 	buildPayloadForVersionPick,
-	isVersionShown,
 } from '@/lib/version-pick';
 import climateVariableReducer, {
 	updateClimateVariable,
@@ -508,13 +507,11 @@ const findVariableConfig = (
  *
  * It repeats, in the same order, what the dropdown
  * (`@/components/sidebar-menu-items/versions-dropdown`) and the provider
- * (`@/context/climate-variable-provider`) do, with the same functions for
- * the two decisions:
+ * (`@/context/climate-variable-provider`) do:
  *
  * 1. `setVersion` stores what `buildPayloadForVersionPick` gives, when it
  *    gives something.
- * 2. Unless the picked version is the one already shown (`isVersionShown`),
- *    the dropdown unchecks the scenario comparison, then clears the compared
+ * 2. Unless the picked version is the one already shown, the dropdown unchecks the scenario comparison, then clears the compared
  *    scenario.
  *
  * All three steps of one pick read the selection as it was before the pick.
@@ -527,7 +524,7 @@ const dataAfterVersionPick = (
 	version: string,
 ): ClimateVariableConfigInterface | null => {
 	const climateVariable = createClimateVariable(before);
-	const isShownVersion = isVersionShown(climateVariable, version);
+	const isShownVersion = version === climateVariable.getVersion();
 
 	let state: ReturnType<typeof climateVariableReducer> = {
 		data: before,

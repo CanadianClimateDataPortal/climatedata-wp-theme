@@ -39,7 +39,6 @@ import { selectMapUrlSearch } from '@/features/url-sync/url-sync-slice';
 import { buildConfigForSelectedClimateVariable } from '@/lib/build-config-for-selected-climate-variable';
 import {
 	buildPayloadForVersionPick,
-	isVersionShown,
 } from '@/lib/version-pick';
 import {
 	setClimateVariable,
@@ -225,7 +224,7 @@ export const mapUrlThroughStoreAfterChange = (
 	} else if (change.kind === 'updateField') {
 		store.dispatch(updateClimateVariable(change.payload));
 	} else {
-		const isShownVersion = isVersionShown(climateVariable, change.version);
+		const isShownVersion = change.version === climateVariable?.getVersion();
 
 		const payload = buildPayloadForVersionPick(
 			climateVariableData,

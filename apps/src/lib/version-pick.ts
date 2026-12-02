@@ -46,20 +46,3 @@ export const buildPayloadForVersionPick = (
 
 	return updatePayload;
 };
-
-/**
- * Tells whether a version is the one the Versions control shows for the
- * current climate variable. That is the stored version, or the default
- * version of the variable when none is stored.
- *
- * @param climateVariable - The instance of the current climate variable, or
- *   `null` when none is set.
- * @param version - The version to compare.
- * @returns `false` when no climate variable is set.
- */
-export const isVersionShown = (
-	climateVariable: ClimateVariableInterface | null,
-	version: string,
-): boolean => {
-	return version === climateVariable?.getVersion();
-};

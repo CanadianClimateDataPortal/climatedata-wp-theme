@@ -5,7 +5,6 @@ import { useClimateVariable } from "@/hooks/use-climate-variable";
 import { SidebarMenuItem } from "@/components/ui/sidebar";
 import Dropdown from "@/components/ui/dropdown";
 import appConfig from "@/config/app.config"
-import { isVersionShown } from '@/lib/version-pick';
 
 const VersionsTooltip = () => (
 	<div>
@@ -25,7 +24,7 @@ const VersionsDropdown: React.FC = () => {
 	);
 
 	const handleChange = (value: string) => {
-		const isShownVersion = isVersionShown(climateVariable, value);
+		const isShownVersion = value === climateVariable?.getVersion();
 
 		setVersion(value);
 

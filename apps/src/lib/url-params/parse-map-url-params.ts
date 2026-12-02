@@ -4,7 +4,7 @@ import {
 	FrequencyType,
 	InteractiveRegionOption,
 } from '@/types/climate-variable-interface';
-import { createClimateVariable } from '@/context/climate-variable-provider';
+import { createClimateVariable } from '@/lib/create-climate-variable';
 import S2DClimateVariable from '@/lib/s2d-climate-variable';
 import { isFrequencyOffered } from '@/lib/utils';
 import type { PostData } from '@/types/types';

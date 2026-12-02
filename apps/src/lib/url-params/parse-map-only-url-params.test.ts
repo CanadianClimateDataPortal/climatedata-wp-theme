@@ -34,6 +34,12 @@ describe('parseMapOnlyFromMapUrlParams', () => {
 			expected: [{ key: 'labels', value: 80 }],
 		},
 		{
+			// 0 hides the labels: a value the store accepts.
+			label: 'a zero is a value',
+			search: 'labelOpacity=0',
+			expected: [{ key: 'labels', value: 0 }],
+		},
+		{
 			label: 'an empty value and a word are left out',
 			search: 'dataOpacity=&labelOpacity=opaque',
 			expected: [],

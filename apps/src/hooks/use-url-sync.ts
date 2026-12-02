@@ -23,11 +23,11 @@ import { normalizePostData } from '@/lib/format';
 import { store } from '@/app/store';
 import { CANADA_CENTER, DEFAULT_ZOOM } from '@/lib/constants';
 import { URL_PARAMS, buildMapUrlParams } from '@/lib/url-params';
+import { MapItemsOpacity } from '@/types/types';
 import {
 	parseClimateVariableFromMapUrlParams,
 	parseLowSkillVisibilityFromMapUrlParams,
 } from '@/lib/url-params/parse-map-url-params';
-import { MapItemsOpacity } from '@/types/types';
 
 /**
  * Synchronizes state with URL params from climate variable state

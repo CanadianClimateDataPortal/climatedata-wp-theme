@@ -39,8 +39,20 @@ export interface MapUrlClimateVariable {
  * hook (`use-url-sync.ts`) calls it when the page loads, and stores what it
  * returns.
  *
- * Most values are taken as they are, with no check against what the
- * variable offers. Only `freq`, `fcastType` and `fcastDisp` are checked.
+ * The value of `ver`, `scen`, `region`, `dataVal`, `clr`, `clrType`, `avg`
+ * and `dateRange` is taken as it is, with no check against what the variable
+ * offers. The other parameters each have a condition:
+ *
+ * - `freq` is kept only when the variable offers that frequency in `section`.
+ * - `fcastType` and `fcastDisp` are kept only when the value is in their own
+ *   list of values. The kind of variable is not checked.
+ * - `th` is read only when the configuration of the variable has thresholds
+ *   or a threshold. Its value is not checked.
+ * - `cmp` is true only for the value `1`.
+ * - `cmpTo` is read only with `cmp=1`. Its value is not checked.
+ * - `period` is read only when the query has no `dateRange`, the
+ *   configuration of the variable has a date range configuration, and the
+ *   value is a number.
  *
  * @param params - URL parameters to read from.
  * @param matchedVariable - Base configuration of the variable.

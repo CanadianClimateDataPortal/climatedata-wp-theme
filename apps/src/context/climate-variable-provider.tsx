@@ -6,6 +6,7 @@ import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import ClimateVariableContext from '@/hooks/use-climate-variable';
 import { PostData, TaxonomyData } from '@/types/types';
 import {
+	selectClimateVariableConfig,
 	selectClimateVariableInstance,
 	setClimateVariable,
 	updateClimateVariable,
@@ -75,9 +76,7 @@ export const ClimateVariableProvider: React.FC<{
 	const dispatch = useAppDispatch();
 	const section = useContext(SectionContext);
 
-	const { data: climateVariableData } = useAppSelector(
-		(state) => state.climateVariable
-	);
+	const climateVariableData = useAppSelector(selectClimateVariableConfig);
 
 	/**
 	 * The instance of the climate variable class for the configuration in

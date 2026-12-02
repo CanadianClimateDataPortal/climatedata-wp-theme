@@ -5,6 +5,7 @@ import {
 } from '@reduxjs/toolkit';
 import type { RootState } from '@/app/store';
 import { buildDownloadUrlParams } from '@/lib/url-params';
+import { selectClimateVariableConfig } from '@/store/climate-variable-slice';
 
 interface DownloadUrlSyncState {
 	isInitialized: boolean;
@@ -48,7 +49,7 @@ export const selectDownloadUrlSearch = createSelector(
 	[
 		(state: RootState) => state.download.currentStep,
 		(state: RootState) => state.download.dataset,
-		(state: RootState) => state.climateVariable.data,
+		selectClimateVariableConfig,
 	],
 	(
 		currentStep,

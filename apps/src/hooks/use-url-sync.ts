@@ -11,7 +11,10 @@ import {
 	setVariableList,
 	setVariableListLoading,
 } from '@/features/map/map-slice';
-import { setClimateVariable } from '@/store/climate-variable-slice';
+import {
+	selectClimateVariableConfig,
+	setClimateVariable,
+} from '@/store/climate-variable-slice';
 import { ClimateVariables } from '@/config/climate-variables.config';
 import {
 	ClimateVariableConfigInterface,
@@ -53,7 +56,7 @@ export const useUrlSync = () => {
 	const lowSkillVisibility = useAppSelector(selectLowSkillVisibility());
 
 	// Climate variable state
-	const climateVariableData = useAppSelector((state) => state.climateVariable.data);
+	const climateVariableData = useAppSelector(selectClimateVariableConfig);
 
 	/**
 	 * Return if a list of parameters is different from the current URL's

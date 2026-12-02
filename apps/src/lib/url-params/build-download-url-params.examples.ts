@@ -14,7 +14,7 @@
  *
  * `makeDownloadRootState` maps a scenario onto the minimal Redux state slices the
  * selector reads (`download.currentStep`, `download.dataset.term_id`,
- * `climateVariable.data.id`), so one scenario drives both the direct-builder
+ * `climateVariable.data.id`, `selection.data.choices`), so one scenario drives both the direct-builder
  * assertion and the selector parity assertion.
  *
  * @see {@link ./build-download-url-params.ts} — the serializer under test
@@ -123,12 +123,16 @@ export const downloadUrlScenarios = (): readonly DownloadUrlScenario[] => [
 
 /**
  * Build the minimal `RootState` the `selectDownloadUrlSearch` selector reads for
- * a scenario. Only the three fields the selector consumes are populated; the
- * rest of the store is intentionally absent and the object is cast once, because
- * wiring a full store would test the reducers, not the serializer parity.
+ * a scenario. Only the three fields the selector consumes are populated, plus an
+ * empty `selection` state: the selector reads the climate variable
+ * configuration through `selectClimateVariableConfig`, which also reads
+ * `selection.data.choices`. The rest of the store is intentionally absent and
+ * the object is cast once, because wiring a full store would test the reducers,
+ * not the serializer parity.
  *
  * @param scenario - The scenario whose `input` drives the mock slices.
- * @returns A `RootState` carrying only `download` and `climateVariable`.
+ * @returns A `RootState` carrying only `download`, `climateVariable` and an
+ *   empty `selection`.
  */
 export const makeDownloadRootState = (
 	scenario: DownloadUrlScenario,
@@ -153,6 +157,12 @@ export const makeDownloadRootState = (
 		},
 		climateVariable: {
 			data: climateVariableData,
+		},
+		selection: {
+			data: {
+				choices: null,
+			},
+			map: {},
 		},
 	} as unknown as RootState;
 };

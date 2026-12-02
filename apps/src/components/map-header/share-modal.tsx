@@ -19,6 +19,7 @@ import {
 } from '@/components/map-info/modal-section';
 import Modal from '@/components/ui/modal';
 import { useAppSelector } from '@/app/hooks';
+import { selectClimateVariableConfig } from '@/store/climate-variable-slice';
 
 export const ShareModal: React.FC<{
 	isOpen: boolean;
@@ -34,7 +35,7 @@ export const ShareModal: React.FC<{
 	const isUrlSyncInitialized = useAppSelector((state) => state.urlSync.isInitialized);
 
 	// Get the climate variable data to use in the share title
-	const climateVariable = useAppSelector((state) => state.climateVariable.data);
+	const climateVariable = useAppSelector(selectClimateVariableConfig);
 	const variableTitle = climateVariable?.title || __('Climate Data Map');
 
 	useEffect(() => {

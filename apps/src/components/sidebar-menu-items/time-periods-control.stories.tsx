@@ -105,6 +105,7 @@ export const S2D: Story<S2DStoryProps> = ({
 		() =>
 			new S2DClimateVariable({
 				id: EXAMPLE_S2D_CLIMATE_VARIABLE_ID,
+				class: 'S2DClimateVariable',
 				frequency: freq,
 				dateRange,
 				forecastDisplay: fcastDisp,

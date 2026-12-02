@@ -267,20 +267,15 @@ export const useUrlSync = () => {
 						// Set the variable
 						dispatch(setClimateVariable(variableWithDataset));
 						
-						const params = new URLSearchParams();
-						
-						params.set(URL_PARAMS.VARIABLE_ID, matchingConfig.id);
-						
-						if (matchingConfig.threshold) {
-							params.set(URL_PARAMS.THRESHOLD, matchingConfig.threshold.toString());
-						}
-
-						const coords = CANADA_CENTER as [number, number] || [62.51231793838694, -98.48144531250001];
-
-						params.set(URL_PARAMS.DATASET, firstDataset.term_id.toString());
-						params.set(URL_PARAMS.LATITUDE, coords[0].toFixed(5));
-						params.set(URL_PARAMS.LONGITUDE, coords[1].toFixed(5));
-						params.set(URL_PARAMS.ZOOM_LEVEL, DEFAULT_ZOOM.toString());
+						const [lat, lng] = CANADA_CENTER as [number, number];
+						const params = buildMapUrlParams({
+							climateVariable: variableWithDataset,
+							dataset: firstDataset,
+							opacity: null,
+							opacityPicked: null,
+							mapCoordinates: { lat, lng, zoom: DEFAULT_ZOOM },
+							isLowSkillVisible: true,
+						});
 
 						const newUrl = `${window.location.pathname}?${params.toString()}`;
 						lastUrlUpdateRef.current = newUrl;

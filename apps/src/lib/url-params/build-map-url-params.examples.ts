@@ -12,8 +12,8 @@
  * - the `selectMapUrlSearch` selector (guards on a missing variable, then builds).
  *
  * `makeMapRootState` maps a scenario onto the minimal Redux state slices the
- * selector reads (`climateVariable.data`, `selection.data.choices`, `map.dataset`,
- * `map.opacity`, `map.opacityPicked`, `map.mapCoordinates`, `map.isLowSkillVisible`), so one
+ * selector reads (`climateVariable.data`, `map.dataset`, `map.opacity`,
+ * `map.opacityPicked`, `map.mapCoordinates`, `map.isLowSkillVisible`), so one
  * scenario drives both the direct-builder assertion and the selector parity
  * assertion.
  *
@@ -240,17 +240,13 @@ export const mapUrlScenarios = (): readonly MapUrlScenario[] => [
 
 /**
  * Build the minimal `RootState` the `selectMapUrlSearch` selector reads for a
- * scenario. Only the six fields the selector consumes are populated, plus an
- * empty `selection` state: the selector reads the climate variable
- * configuration through `selectClimateVariableConfig`, which also reads
- * `selection.data.choices`. The object is cast once for the same reason as the
- * Download fixture — a full store would test the reducers, not the serializer
- * parity. When `input` is `null` the map slice carries selector-safe defaults
- * that the variable guard never reaches.
+ * scenario. Only the six fields the selector consumes are populated; the object
+ * is cast once for the same reason as the Download fixture — a full store would
+ * test the reducers, not the serializer parity. When `input` is `null` the map
+ * slice carries selector-safe defaults that the variable guard never reaches.
  *
  * @param scenario - The scenario whose `input` drives the mock slices.
- * @returns A `RootState` carrying only `climateVariable`, `map` and an empty
- *   `selection`.
+ * @returns A `RootState` carrying only `climateVariable` and `map`.
  */
 export const makeMapRootState = (
 	scenario: MapUrlScenario,
@@ -267,12 +263,6 @@ export const makeMapRootState = (
 			opacityPicked: input?.opacityPicked ?? null,
 			mapCoordinates: input?.mapCoordinates ?? null,
 			isLowSkillVisible: input?.isLowSkillVisible ?? true,
-		},
-		selection: {
-			data: {
-				choices: null,
-			},
-			map: {},
 		},
 	} as unknown as RootState;
 };

@@ -5,7 +5,6 @@ import {
 } from '@reduxjs/toolkit';
 import type { RootState } from '@/app/store';
 import { buildMapUrlParams } from '@/lib/url-params';
-import { selectClimateVariableConfig } from '@/store/climate-variable-slice';
 
 interface UrlSyncState {
 	isInitialized: boolean;
@@ -49,7 +48,7 @@ export const { initializeUrlSync, setUrlParamsLoaded } = urlSyncSlice.actions;
  */
 export const selectMapUrlSearch = createSelector(
 	[
-		selectClimateVariableConfig,
+		(state: RootState) => state.climateVariable.data,
 		(state: RootState) => state.map.dataset,
 		(state: RootState) => state.map.opacity,
 		(state: RootState) => state.map.opacityPicked,

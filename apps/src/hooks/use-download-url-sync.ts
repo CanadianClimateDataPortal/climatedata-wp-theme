@@ -1,10 +1,7 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { setDataset, setCurrentStep } from '@/features/download/download-slice';
-import {
-	selectClimateVariableConfig,
-	setClimateVariable,
-} from '@/store/climate-variable-slice';
+import { setClimateVariable } from '@/store/climate-variable-slice';
 import { ClimateVariables } from '@/config/climate-variables.config';
 import { ClimateVariableConfigInterface } from '@/types/climate-variable-interface';
 import { fetchTaxonomyData, fetchPostsData } from '@/services/services';
@@ -26,7 +23,7 @@ export const useDownloadUrlSync = () => {
 	// Get the URL sync state
 	const isInitialized = useAppSelector((state) => state.downloadUrlSync.isInitialized);
 	const dataset = useAppSelector((state) => state.download.dataset);
-	const climateVariableData = useAppSelector(selectClimateVariableConfig);
+	const climateVariableData = useAppSelector((state) => state.climateVariable.data);
 	const currentStep = useAppSelector((state) =>
 		state.download.currentStep !== undefined ? state.download.currentStep : 1
 	);

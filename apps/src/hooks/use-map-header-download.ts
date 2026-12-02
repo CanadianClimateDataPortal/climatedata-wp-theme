@@ -3,7 +3,6 @@ import { LocaleContext } from '@/context/locale-provider';
 
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { selectSelectedLocation, setLegendOpen } from '@/features/map/map-slice';
-import { selectClimateVariableConfig } from '@/store/climate-variable-slice';
 import {
 	createFetchRequestInitToRaster,
 	createFetchTargetToRasterWithEncodedUrl,
@@ -34,7 +33,7 @@ export const useMapHeaderDownload = (
 	// Get dataset and variable information for download URL
 	const dispatch = useAppDispatch();
 	const dataset = useAppSelector((state) => state.map.dataset);
-	const climateVariableData = useAppSelector(selectClimateVariableConfig);
+	const climateVariableData = useAppSelector((state) => state.climateVariable.data);
 	const selectedLocation = useAppSelector(selectSelectedLocation);
 
 	// Map handles `prepareRaster` used to replay the captured popup and marker.

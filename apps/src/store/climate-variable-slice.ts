@@ -64,14 +64,4 @@ export const selectSearchQuery = createSelector(
 	(searchQuery) => searchQuery
 );
 
-/**
- * Whether a climate variable is set, with an id.
- */
-export const selectHasClimateVariableId = createSelector(
-	[
-		(state: RootState) => state.climateVariable.data,
-	],
-	(climateVariableData): boolean => !!climateVariableData?.id,
-);
-
 export default climateVariableSlice.reducer;

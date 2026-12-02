@@ -30,7 +30,6 @@ import { useLocale } from '@/hooks/use-locale';
 import { fetchTaxonomyData } from '@/services/services';
 import { InteractivePanelProps, TaxonomyData } from '@/types/types';
 import { setVariableList, setVariableListLoading } from '@/features/map/map-slice';
-import { selectHasClimateVariableId } from '@/store/climate-variable-slice';
 import { useClimateVariable } from '@/hooks/use-climate-variable';
 import { fetchPostsData } from '@/services/services';
 import { normalizePostData } from '@/lib/format';
@@ -77,7 +76,7 @@ const DatasetsPanel: React.FC<InteractivePanelProps<TaxonomyData | null>> = ({
 	const { locale } = useLocale();
 	const dispatch = useAppDispatch();
 	const { selectClimateVariable } = useClimateVariable();
-	const hasSelectedVariable = useAppSelector(selectHasClimateVariableId);
+	const hasSelectedVariable = useAppSelector((state) => !!state.climateVariable.data?.id);
 	const urlParamsLoaded = useAppSelector((state) => state.urlSync.isLoaded);
 	
 	// Tracking refs

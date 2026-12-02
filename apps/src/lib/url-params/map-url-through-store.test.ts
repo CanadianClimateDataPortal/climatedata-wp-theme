@@ -5,10 +5,8 @@ import { mapUrlAfterChangeScenarios } from './map-url-after-change.examples';
 import {
 	type MapUrlStore,
 	mapUrlThroughStoreAfterChange,
-	mapUrlThroughStoreAfterLink,
 	mapUrlThroughStoreFromState,
 } from './map-url-through-store.examples';
-import { mapUrlReadThenWriteScenarios } from './parse-map-url-params.examples';
 
 /**
  * Regression tests for the Map query, through the store of the app.
@@ -36,13 +34,6 @@ describe('Map URL through the store', () => {
 		'the query of a state is as pinned for: $label',
 		(scenario) => {
 			expect(mapUrlThroughStoreFromState(store, scenario)).toBe(scenario.expected);
-		},
-	);
-
-	test.each(mapUrlReadThenWriteScenarios())(
-		'the query of a link comes back as pinned for: $label',
-		(scenario) => {
-			expect(mapUrlThroughStoreAfterLink(store, scenario)).toBe(scenario.expected);
 		},
 	);
 

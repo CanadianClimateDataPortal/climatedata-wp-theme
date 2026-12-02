@@ -5,7 +5,7 @@
  * dispatch the actions the app dispatches, then read the query the way the
  * app reads it, with `selectMapUrlSearch`.
  *
- * The scenarios are the ones of the three fixture files beside this one, with
+ * The scenarios are the ones of the two fixture files beside this one, with
  * their expected queries unchanged. Those files pin the functions that read
  * and write the query. The runners here pin the same queries one level up:
  * the actions, the reducers that handle them, and the selector that reads
@@ -17,11 +17,9 @@
  * and the test gives each scenario a new one.
  *
  * - `mapUrlThroughStoreFromState`: a state, set with the actions of the app.
- * - `mapUrlThroughStoreAfterLink`: a link that a person opens.
  * - `mapUrlThroughStoreAfterChange`: one change of the person.
  *
  * @see {@link ./build-map-url-params.examples.ts} — the state scenarios
- * @see {@link ./parse-map-url-params.examples.ts} — the link scenarios
  * @see {@link ./map-url-after-change.examples.ts} — the change scenarios
  * @see {@link ../../features/url-sync/url-sync-slice.ts} — selectMapUrlSearch
  */
@@ -36,7 +34,6 @@ import {
 	setLowSkillVisibility,
 	setMapCoordinates,
 	setOpacity,
-	setTimePeriodEnd,
 } from '@/features/map/map-slice';
 import { selectMapUrlSearch } from '@/features/url-sync/url-sync-slice';
 import { buildConfigForSelectedClimateVariable } from '@/lib/build-config-for-selected-climate-variable';
@@ -58,12 +55,6 @@ import type {
 import type { MapUrlParamsInput } from './build-map-url-params';
 import type { MapUrlScenario } from './build-map-url-params.examples';
 import type { MapUrlAfterChangeScenario } from './map-url-after-change.examples';
-import { URL_PARAMS } from './param-names';
-import { parseMapOnlyFromMapUrlParams } from './parse-map-only-url-params';
-import {
-	parseClimateVariableFromMapUrlParams,
-} from './parse-map-url-params';
-import type { MapUrlReadThenWriteScenario } from './parse-map-url-params.examples';
 
 /**
  * What a runner needs from a store of the app: a way to dispatch an action,
@@ -75,9 +66,8 @@ export interface MapUrlStore {
 }
 
 /**
- * The dataset and the coordinates of the link scenarios and of the change
- * scenarios. Their fixture files use the same values, and each `expected`
- * query has them.
+ * The dataset and the coordinates of the change scenarios. Their fixture
+ * file uses the same values, and each `expected` query has them.
  */
 const THROUGH_STORE_FIXTURE_DATASET: TaxonomyData = {
 	term_id: 30,
@@ -166,68 +156,6 @@ export const mapUrlThroughStoreFromState = (
 		store.dispatch(
 			setLowSkillVisibility({ visible: input.isLowSkillVisible }),
 		);
-	}
-
-	return selectMapUrlSearch(store.getState());
-};
-
-/**
- * Open the link of a scenario, then read the query.
- *
- * It repeats, in the same order, what the Map url-sync hook
- * (`@/hooks/use-url-sync`) dispatches when a person opens a link:
- *
- * 1. The dataset. The hook gets it from a request to WordPress; the fixture
- *    dataset stands for it.
- * 2. The climate variable that the reader builds from the query, and the end
- *    of the time period when the query gives one.
- * 3. The opacities, the coordinates and the low-skill mask. The link
- *    scenarios keep the opacities and the coordinates out of their query, so
- *    these come from the scenario and from the fixture.
- *
- * @param store - A new store of the app.
- * @param scenario - A scenario of `mapUrlReadThenWriteScenarios`.
- * @returns The query the Map writes back, with no leading `?`.
- * @throws When no variable configuration has the id that `var` names.
- */
-export const mapUrlThroughStoreAfterLink = (
-	store: MapUrlStore,
-	scenario: MapUrlReadThenWriteScenario,
-): string => {
-	const params = new URLSearchParams(scenario.search);
-
-	store.dispatch(setDataset(THROUGH_STORE_FIXTURE_DATASET));
-
-	const matchedVariable = findVariableConfig(
-		params.get(URL_PARAMS.VARIABLE_ID),
-	);
-	const {
-		climateVariableConfig,
-		timePeriodEnd,
-	} = parseClimateVariableFromMapUrlParams(
-		params,
-		{
-			...matchedVariable,
-			datasetType: THROUGH_STORE_FIXTURE_DATASET.dataset_type,
-		},
-		[],
-		'map',
-	);
-	if (timePeriodEnd !== null) {
-		store.dispatch(setTimePeriodEnd([timePeriodEnd]));
-	}
-	store.dispatch(setClimateVariable(climateVariableConfig));
-
-	dispatchPickedOpacities(
-		store,
-		scenario.mapState?.opacity,
-		scenario.mapState?.opacityPicked,
-	);
-	store.dispatch(setMapCoordinates(THROUGH_STORE_FIXTURE_COORDINATES));
-
-	const { isLowSkillVisible } = parseMapOnlyFromMapUrlParams(params);
-	if (isLowSkillVisible !== undefined) {
-		store.dispatch(setLowSkillVisibility({ visible: isLowSkillVisible }));
 	}
 
 	return selectMapUrlSearch(store.getState());

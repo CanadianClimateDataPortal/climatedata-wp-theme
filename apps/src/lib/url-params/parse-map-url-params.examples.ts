@@ -48,9 +48,9 @@ export interface MapUrlReadThenWriteScenario {
 
 /**
  * The dataset and the coordinates do not come from the reader under test: the
- * app gets the dataset from a request to WordPress, and the Map url-sync hook
- * reads the coordinates by itself. Every scenario uses these fixed values, and
- * its `expected` query ends with them.
+ * app gets the dataset from a request to WordPress, and another reader
+ * (`parse-map-only-url-params.ts`) reads the coordinates. Every scenario uses
+ * these fixed values, and its `expected` query ends with them.
  */
 const READ_THEN_WRITE_FIXTURE_DATASET: TaxonomyData = {
 	term_id: 30,

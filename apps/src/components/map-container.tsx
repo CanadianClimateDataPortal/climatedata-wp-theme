@@ -49,7 +49,7 @@ import { SelectedLocationInfo, Station } from '@/types/types';
 import { InteractiveRegionOption } from '@/types/climate-variable-interface';
 import MarineClimateVariable from '@/lib/marine-climate-variable';
 import LowSkillLayer from '@/components/map-layers/low-skill-layer';
-import S2DClimateVariable from '@/lib/s2d-climate-variable';
+import { isS2DClimateVariable } from '@/lib/is-s2d-climate-variable';
 
 interface MapContainerProps {
 	onMapReady: (map: L.Map) => void;
@@ -110,7 +110,7 @@ const MapContainer = (
 	const showComparisonMap = !!(climateVariable?.getScenarioCompare() && climateVariable?.getScenarioCompareTo());
 
 	const showLandmassMask = climateVariable && climateVariable instanceof MarineClimateVariable;
-	const showLowSkillLayer = climateVariable && climateVariable instanceof S2DClimateVariable;
+	const showLowSkillLayer = isS2DClimateVariable(climateVariable);
 
 	const scenarioLabel = appConfig.scenarios.find(item => item.value === scenario)?.label ?? scenario;
 

@@ -8,8 +8,7 @@ import { __ } from '@/context/locale-provider';
 import TooltipWidget from '@/components/ui/tooltip-widget';
 import React from 'react';
 
-import { useClimateVariable } from '@/hooks/use-climate-variable';
-import { ForecastDisplays } from '@/types/climate-variable-interface';
+import { selectIsForecastDisplayForecast } from '@/store/select-forecast-display';
 
 export interface MaskLowSkillControlS2DProps {
 	tooltip?: React.ReactNode;
@@ -21,13 +20,10 @@ export interface MaskLowSkillControlS2DProps {
 export const MaskLowSkillControlS2D = (
 	props: MaskLowSkillControlS2DProps,
 ) => {
-	const { climateVariable } = useClimateVariable();
-
 	const dispatch = useAppDispatch();
 
 	const checked = useAppSelector(selectLowSkillVisibility());
-	const forecastDisplay = climateVariable?.getForecastDisplay();
-	const isForecast = forecastDisplay === ForecastDisplays.FORECAST;
+	const isForecast = useAppSelector(selectIsForecastDisplayForecast);
 
 	const onCheckedChange = (checked: boolean) => {
 		dispatch(setLowSkillVisibility({visible: checked}));

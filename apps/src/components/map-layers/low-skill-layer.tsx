@@ -6,7 +6,7 @@ import { useS2D } from '@/hooks/use-s2d';
 import { useAppSelector } from '@/app/hooks';
 import { selectLowSkillVisibility } from '@/features/map/map-slice';
 import { buildSkillLayerName, buildSkillLayerTime } from '@/lib/s2d';
-import { ForecastDisplays } from '@/types/climate-variable-interface';
+import { selectIsForecastDisplayForecast } from '@/store/select-forecast-display';
 import L from 'leaflet';
 
 interface LowSkillLayerProps {
@@ -22,8 +22,7 @@ const LowSkillLayer = ({
 	pane,
 }: LowSkillLayerProps): React.ReactElement | null => {
 	const { climateVariable } = useClimateVariable();
-	const forecastDisplay = climateVariable?.getForecastDisplay();
-	const isForecast = forecastDisplay === ForecastDisplays.FORECAST;
+	const isForecast = useAppSelector(selectIsForecastDisplayForecast);
 	const { releaseDate } = useS2D();
 	const isLowSkillVisible = useAppSelector(selectLowSkillVisibility());
 	const {

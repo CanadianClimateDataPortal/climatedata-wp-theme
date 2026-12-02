@@ -9,3 +9,8 @@ export {
 export {
 	URL_PARAMS,
 } from './param-names';
+// `parse-map-url-params.ts` stays out of this index: README.md says why.
+export {
+	findDatasetFromMapUrlParams,
+	parseMapOnlyFromMapUrlParams,
+} from './parse-map-only-url-params';

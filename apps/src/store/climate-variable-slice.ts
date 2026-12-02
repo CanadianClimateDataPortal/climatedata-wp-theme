@@ -1,5 +1,7 @@
 import { createSlice, createSelector } from "@reduxjs/toolkit";
-import { ClimateVariableConfigInterface } from "@/types/climate-variable-interface";
+import {
+	ClimateVariableConfigInterface,
+} from "@/types/climate-variable-interface";
 import { RootState } from "@/app/store";
 
 interface ClimateVariableStateInterface {

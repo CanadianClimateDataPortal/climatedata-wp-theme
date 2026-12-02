@@ -14,28 +14,23 @@ import {
 import { setClimateVariable } from '@/store/climate-variable-slice';
 import { ClimateVariables } from '@/config/climate-variables.config';
 import {
-	AveragingType,
 	ClimateVariableConfigInterface,
-	FrequencyType,
-	InteractiveRegionOption,
 } from '@/types/climate-variable-interface';
-import { createClimateVariable } from '@/context/climate-variable-provider';
 import SectionContext from '@/context/section-provider';
-import S2DClimateVariable from '@/lib/s2d-climate-variable';
-import { isFrequencyOffered } from '@/lib/utils';
 import { fetchPostsData, fetchTaxonomyData } from '@/services/services';
 import { initializeUrlSync, setUrlParamsLoaded } from '@/features/url-sync/url-sync-slice';
 import { normalizePostData } from '@/lib/format';
 import { store } from '@/app/store';
 import { CANADA_CENTER, DEFAULT_ZOOM } from '@/lib/constants';
-import { URL_PARAMS, buildMapUrlParams } from '@/lib/url-params';
-import { MapItemsOpacity } from '@/types/types';
 import {
-	AssertionError,
-	assertIsForecastDisplay,
-	assertIsForecastType,
-	isFrequencyTypeS2D,
-} from '@/types/assertions';
+	URL_PARAMS,
+	buildMapUrlParams,
+	findDatasetFromMapUrlParams,
+	parseMapOnlyFromMapUrlParams,
+} from '@/lib/url-params';
+import {
+	parseClimateVariableFromMapUrlParams,
+} from '@/lib/url-params/parse-map-url-params';
 
 /**
  * Synchronizes state with URL params from climate variable state
@@ -154,207 +149,47 @@ export const useUrlSync = () => {
 		params: URLSearchParams,
 		matchedVariable: ClimateVariableConfigInterface
 	) => {
-		const newConfig: Partial<ClimateVariableConfigInterface> = {
-			...matchedVariable,
-		};
+		const {
+			climateVariableConfig,
+			timePeriodEnd,
+		} = parseClimateVariableFromMapUrlParams(
+			params,
+			matchedVariable,
+			store.getState().map.variableList,
+			section,
+		);
 
-		// Find the matching post data from the variable list if available
-		const variableList = store.getState().map.variableList;
-		const matchingPostData = variableList.find(post => post.id === matchedVariable.id);
-		
-		if (matchingPostData) {
-			newConfig.postId = matchingPostData.postId;
-			newConfig.title = matchingPostData.title;
-		}
-
-		if (params.has(URL_PARAMS.VERSION))
-			newConfig.version = params.get(URL_PARAMS.VERSION) || undefined;
-		if (params.has(URL_PARAMS.THRESHOLD)) {
-			if (matchedVariable.thresholds || matchedVariable.threshold) {
-				newConfig.threshold = params.get(URL_PARAMS.THRESHOLD) || undefined;
-			}
-		}
-		// Keep the frequency of a link only when the variable offers it, as the
-		// Frequencies control does, so a hand-written value cannot leave the
-		// map with no data. For a variable that is not S2D, `months` and
-		// `seasons` are group labels of that control, never a value. An S2D
-		// variable offers both as values.
-		const frequency = params.get(URL_PARAMS.FREQUENCY);
-		if (frequency) {
-			const variable = createClimateVariable(matchedVariable);
-			const frequencyConfig = variable.getFrequencyConfig();
-			const isOffered = variable instanceof S2DClimateVariable
-				? isFrequencyTypeS2D(frequency)
-				: frequency !== FrequencyType.MONTHLY &&
-					frequency !== FrequencyType.SEASONAL &&
-					!!frequencyConfig &&
-					isFrequencyOffered(frequencyConfig, section, frequency);
-			if (isOffered) {
-				newConfig.frequency = frequency;
-			}
-		}
-		if (params.has(URL_PARAMS.SCENARIO))
-			newConfig.scenario = params.get(URL_PARAMS.SCENARIO) || undefined;
-		if (params.has(URL_PARAMS.DO_COMPARE))
-			newConfig.scenarioCompare = params.get(URL_PARAMS.DO_COMPARE) === '1';
-		if (params.has(URL_PARAMS.COMPARE_TO) && params.get(URL_PARAMS.DO_COMPARE) === '1')
-			newConfig.scenarioCompareTo = params.get(URL_PARAMS.COMPARE_TO) || undefined;
-		
-		if (params.has(URL_PARAMS.INTERACTIVE_REGION))
-			newConfig.interactiveRegion = params.get(URL_PARAMS.INTERACTIVE_REGION) as InteractiveRegionOption;
-		
-		if (params.has(URL_PARAMS.DATA_VALUE))
-			newConfig.dataValue = params.get(URL_PARAMS.DATA_VALUE) || undefined;
-		
-		if (params.has(URL_PARAMS.COLOUR_SCHEME))
-			newConfig.colourScheme = params.get(URL_PARAMS.COLOUR_SCHEME) || undefined;
-		
-		if (params.has(URL_PARAMS.COLOUR_TYPE))
-			newConfig.colourType = params.get(URL_PARAMS.COLOUR_TYPE) || undefined;
-		if (params.has(URL_PARAMS.AVERAGING_TYPE))
-			newConfig.averagingType = params.get(URL_PARAMS.AVERAGING_TYPE) as AveragingType;
-
-		if (params.has(URL_PARAMS.DATE_RANGE)) {
-			const dateRangeStr = params.get(URL_PARAMS.DATE_RANGE);
-			if (dateRangeStr) {
-				newConfig.dateRange = dateRangeStr.split(',');
-				newConfig.dateRangePicked = true;
-				
-				const dateRange = dateRangeStr.split(',');
-				if (dateRange.length > 1) {
-					const endYear = parseInt(dateRange[1]);
-					if (!Number.isNaN(endYear)) {
-						dispatch(setTimePeriodEnd([endYear]));
-					}
-				}
-			}
-		} else if (params.has(URL_PARAMS.PERIOD) && matchedVariable.dateRangeConfig) {
-			const period = parseInt(params.get(URL_PARAMS.PERIOD) || '');
-			const interval = matchedVariable.dateRangeConfig.interval || 30;
-
-			if (!isNaN(period)) {
-				newConfig.dateRange = [
-					(period - interval).toString(),
-					period.toString()
-				];
-
-				dispatch(setTimePeriodEnd([period]));
-			}
-		}
-
-		if (params.has(URL_PARAMS.FORECAST_TYPE)) {
-			try {
-				const paramValue = params.get(URL_PARAMS.FORECAST_TYPE) ?? '';
-				assertIsForecastType(paramValue);
-				newConfig.forecastType = paramValue;
-			} catch (error) {
-				if (!(error instanceof AssertionError)) {
-					const originalError = error as Error;
-					throw new Error(
-						originalError.message,
-						{ cause: originalError },
-					);
-				}
-			}
-		}
-
-		if (params.has(URL_PARAMS.FORECAST_DISPLAY)) {
-			try {
-				const paramValue = params.get(URL_PARAMS.FORECAST_DISPLAY) ?? '';
-				assertIsForecastDisplay(paramValue);
-				newConfig.forecastDisplay = paramValue;
-			} catch (error) {
-				if (!(error instanceof AssertionError)) {
-					const originalError = error as Error;
-					throw new Error(
-						originalError.message,
-						{ cause: originalError },
-					);
-				}
-			}
+		if (timePeriodEnd !== null) {
+			dispatch(setTimePeriodEnd([timePeriodEnd]));
 		}
 
 		dispatch(
 			setClimateVariable(
-				newConfig as ClimateVariableConfigInterface
+				climateVariableConfig
 			)
 		);
-	};
-
-	/**
-	 * Update the opacity settings from a list of URL parameters.
-	 *
-	 * The opacity settings in the Redux store are updated directly.
-	 *
-	 * @param params - URL parameters to update from.
-	 */
-	const updateMapOpacityFromUrlParams = (params: URLSearchParams) => {
-		const opacities: [keyof MapItemsOpacity, string][] = [
-			['mapData', URL_PARAMS.DATA_OPACITY],
-			['labels', URL_PARAMS.LABEL_OPACITY],
-		];
-
-		for (const [storeKey, urlParam] of opacities) {
-			const dataOpacityStr = params.get(urlParam);
-			if (dataOpacityStr) {
-				const opacityNum = parseInt(dataOpacityStr);
-				if (!isNaN(opacityNum)) {
-					dispatch(
-						setOpacity({
-							key: storeKey,
-							value: opacityNum,
-						})
-					);
-				}
-			}
-		}
-	};
-
-	/**
-	 * Update the map coordinates configurations from a list of URL parameters.
-	 *
-	 * The map's Redux store is updated directly.
-	 *
-	 * @param params - URL parameters to update from.
-	 */
-	const updateMapCoordinatesFromUrlParams = (params: URLSearchParams) => {
-		const lat = params.get(URL_PARAMS.LATITUDE);
-		const lng = params.get(URL_PARAMS.LONGITUDE);
-		const zoom = params.get(URL_PARAMS.ZOOM_LEVEL);
-		
-		if (lat && lng && zoom) {
-			const latNum = parseFloat(lat);
-			const lngNum = parseFloat(lng);
-			const zoomNum = parseInt(zoom);
-			
-			if (!isNaN(latNum) && !isNaN(lngNum) && !isNaN(zoomNum)) {
-				isUpdatingFromMapRef.current = true;
-				
-				dispatch(
-					setMapCoordinates({
-						lat: latNum,
-						lng: lngNum,
-						zoom: zoomNum
-					})
-				);
-				
-				setTimeout(() => {
-					isUpdatingFromMapRef.current = false;
-				}, 10);
-			}
-		}
 	};
 
 	/**
 	 * Update the Map store entries from a list of URL parameters.
 	 */
 	const updateMapStoreFromUrlParams = (params: URLSearchParams) => {
-		updateMapOpacityFromUrlParams(params);
-		updateMapCoordinatesFromUrlParams(params);
+		const fromUrl = parseMapOnlyFromMapUrlParams(params);
 
-		if (params.has(URL_PARAMS.LOW_SKILL_MASKED)) {
-			const lowSkillNotVisible = params.get(URL_PARAMS.LOW_SKILL_MASKED) === '0';
-			dispatch(setLowSkillVisibility({ visible: !lowSkillNotVisible }));
+		for (const opacityFromUrl of fromUrl.opacities) {
+			dispatch(setOpacity(opacityFromUrl));
+		}
+
+		if (fromUrl.mapCoordinates) {
+			isUpdatingFromMapRef.current = true;
+			dispatch(setMapCoordinates(fromUrl.mapCoordinates));
+			setTimeout(() => {
+				isUpdatingFromMapRef.current = false;
+			}, 10);
+		}
+
+		if (fromUrl.isLowSkillVisible !== undefined) {
+			dispatch(setLowSkillVisibility({ visible: fromUrl.isLowSkillVisible }));
 		}
 	}
 
@@ -367,33 +202,16 @@ export const useUrlSync = () => {
 	 * @param params - URL parameters from which to retrieve the dataset's id.
 	 */
 	const setDatasetFromUrlParams = async (params: URLSearchParams) => {
-		const datasetParam = params.get(URL_PARAMS.DATASET);
-		
 		try {
 			// Fetch actual dataset objects
 			const datasets = await fetchTaxonomyData('datasets', 'map');
 
-			if (datasetParam) {
-				const datasetParamNum = parseInt(datasetParam);
-				
-				if (!isNaN(datasetParamNum)) {
-					const matchedDataset = datasets.find(dataset => dataset.term_id === datasetParamNum);
-					
-					if (matchedDataset) {
-						// Set the matched dataset
-						dispatch(setDataset(matchedDataset));
-						return matchedDataset;
-					}
-				}
+			const selectedDataset = findDatasetFromMapUrlParams(params, datasets);
+			if (selectedDataset) {
+				dispatch(setDataset(selectedDataset));
 			}
-			
-			// If no dataset param or match not found, use the first dataset
-			if (datasets.length > 0) {
-				dispatch(setDataset(datasets[0]));
-				return datasets[0];
-			}
-			
-			return null;
+
+			return selectedDataset;
 		} catch (error) {
 			console.error('Error fetching datasets:', error);
 			return null;
@@ -442,20 +260,15 @@ export const useUrlSync = () => {
 						// Set the variable
 						dispatch(setClimateVariable(variableWithDataset));
 						
-						const params = new URLSearchParams();
-						
-						params.set(URL_PARAMS.VARIABLE_ID, matchingConfig.id);
-						
-						if (matchingConfig.threshold) {
-							params.set(URL_PARAMS.THRESHOLD, matchingConfig.threshold.toString());
-						}
-
-						const coords = CANADA_CENTER as [number, number] || [62.51231793838694, -98.48144531250001];
-
-						params.set(URL_PARAMS.DATASET, firstDataset.term_id.toString());
-						params.set(URL_PARAMS.LATITUDE, coords[0].toFixed(5));
-						params.set(URL_PARAMS.LONGITUDE, coords[1].toFixed(5));
-						params.set(URL_PARAMS.ZOOM_LEVEL, DEFAULT_ZOOM.toString());
+						const [lat, lng] = CANADA_CENTER as [number, number];
+						const params = buildMapUrlParams({
+							climateVariable: variableWithDataset,
+							dataset: firstDataset,
+							opacity: null,
+							opacityPicked: null,
+							mapCoordinates: { lat, lng, zoom: DEFAULT_ZOOM },
+							isLowSkillVisible: true,
+						});
 
 						const newUrl = `${window.location.pathname}?${params.toString()}`;
 						lastUrlUpdateRef.current = newUrl;

@@ -1,6 +1,6 @@
 import { useClimateVariable } from '@/hooks/use-climate-variable';
 import { useEffect, useMemo, useRef } from 'react';
-import S2DClimateVariable from '@/lib/s2d-climate-variable';
+import { isS2DClimateVariable } from '@/lib/is-s2d-climate-variable';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import {
 	selectReleaseDateCache,
@@ -57,7 +57,7 @@ export const useS2D = (): UseS2DHook => {
 	const { climateVariable } = useClimateVariable();
 
 	const isS2DVariable =
-		!!(climateVariable && climateVariable instanceof S2DClimateVariable);
+		isS2DClimateVariable(climateVariable);
 
 	const selectedFrequency = climateVariable?.getFrequency();
 	const climateVariableID = climateVariable?.getId();

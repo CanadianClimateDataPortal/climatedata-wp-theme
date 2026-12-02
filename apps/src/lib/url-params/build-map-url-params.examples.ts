@@ -22,6 +22,11 @@
  */
 
 import type { RootState } from '@/app/store';
+import { ClimateVariables } from '@/config/climate-variables.config';
+import {
+	CANADA_CENTER,
+	DEFAULT_ZOOM,
+} from '@/lib/constants';
 import type { ClimateVariableConfigInterface } from '@/types/climate-variable-interface';
 import type { TaxonomyData } from '@/types/types';
 import type { MapUrlParamsInput } from './build-map-url-params';
@@ -183,10 +188,45 @@ export const mapScenarioS2DDateRangePicked = (): MapUrlScenario => ({
 });
 
 /**
+ * The first query of a Map that opens with no query: the configuration of
+ * the first variable as it is, the first dataset, the position the map
+ * opens on, no opacity picked, and the low-skill mask shown. The url-sync
+ * hook builds this input when it finds nothing to read.
+ *
+ * `hottest_day` stands for the first variable, because its configuration
+ * has a threshold, which the query must carry.
+ *
+ * @returns Scenario expecting `var`, `th`, `dataset`, `lat`, `lng`, `zoom`.
+ * @throws When no variable configuration has the id `hottest_day`.
+ */
+export const mapScenarioFirstQueryOfABareLoad = (): MapUrlScenario => {
+	const config = ClimateVariables.find((item) => item.id === 'hottest_day');
+	if (!config) {
+		throw new Error('No variable configuration has the id: hottest_day');
+	}
+	const [lat, lng] = CANADA_CENTER as [number, number];
+
+	return {
+		label: 'the first query of a Map that opens with no query',
+		input: {
+			climateVariable: config,
+			dataset: MAP_FIXTURE_DATASET,
+			opacity: null,
+			opacityPicked: null,
+			mapCoordinates: { lat, lng, zoom: DEFAULT_ZOOM },
+			isLowSkillVisible: true,
+		},
+		expected:
+			'var=hottest_day&th=tx_max&dataset=30' +
+			'&lat=62.51232&lng=-98.48145&zoom=4',
+	};
+};
+
+/**
  * Every Map scenario, in table order. Fed straight into `test.each`.
  *
- * @returns The selector-guard, full-state, single-opacity-pick and S2D date
- * range scenarios.
+ * @returns The selector-guard, full-state, single-opacity-pick, S2D date
+ * range and first-query scenarios.
  */
 export const mapUrlScenarios = (): readonly MapUrlScenario[] => [
 	mapScenarioNoVariable(),
@@ -195,6 +235,7 @@ export const mapUrlScenarios = (): readonly MapUrlScenario[] => [
 	mapScenarioLabelOpacityPicked(),
 	mapScenarioS2DDateRangeNotPicked(),
 	mapScenarioS2DDateRangePicked(),
+	mapScenarioFirstQueryOfABareLoad(),
 ];
 
 /**

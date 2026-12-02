@@ -14,28 +14,20 @@ import {
 import { setClimateVariable } from '@/store/climate-variable-slice';
 import { ClimateVariables } from '@/config/climate-variables.config';
 import {
-	AveragingType,
 	ClimateVariableConfigInterface,
-	FrequencyType,
-	InteractiveRegionOption,
 } from '@/types/climate-variable-interface';
-import { createClimateVariable } from '@/context/climate-variable-provider';
 import SectionContext from '@/context/section-provider';
-import S2DClimateVariable from '@/lib/s2d-climate-variable';
-import { isFrequencyOffered } from '@/lib/utils';
 import { fetchPostsData, fetchTaxonomyData } from '@/services/services';
 import { initializeUrlSync, setUrlParamsLoaded } from '@/features/url-sync/url-sync-slice';
 import { normalizePostData } from '@/lib/format';
 import { store } from '@/app/store';
 import { CANADA_CENTER, DEFAULT_ZOOM } from '@/lib/constants';
 import { URL_PARAMS, buildMapUrlParams } from '@/lib/url-params';
-import { MapItemsOpacity } from '@/types/types';
 import {
-	AssertionError,
-	assertIsForecastDisplay,
-	assertIsForecastType,
-	isFrequencyTypeS2D,
-} from '@/types/assertions';
+	parseClimateVariableFromMapUrlParams,
+	parseLowSkillVisibilityFromMapUrlParams,
+} from '@/lib/url-params/parse-map-url-params';
+import { MapItemsOpacity } from '@/types/types';
 
 /**
  * Synchronizes state with URL params from climate variable state
@@ -154,129 +146,23 @@ export const useUrlSync = () => {
 		params: URLSearchParams,
 		matchedVariable: ClimateVariableConfigInterface
 	) => {
-		const newConfig: Partial<ClimateVariableConfigInterface> = {
-			...matchedVariable,
-		};
+		const {
+			climateVariableConfig,
+			timePeriodEnd,
+		} = parseClimateVariableFromMapUrlParams(
+			params,
+			matchedVariable,
+			store.getState().map.variableList,
+			section,
+		);
 
-		// Find the matching post data from the variable list if available
-		const variableList = store.getState().map.variableList;
-		const matchingPostData = variableList.find(post => post.id === matchedVariable.id);
-		
-		if (matchingPostData) {
-			newConfig.postId = matchingPostData.postId;
-			newConfig.title = matchingPostData.title;
-		}
-
-		if (params.has(URL_PARAMS.VERSION))
-			newConfig.version = params.get(URL_PARAMS.VERSION) || undefined;
-		if (params.has(URL_PARAMS.THRESHOLD)) {
-			if (matchedVariable.thresholds || matchedVariable.threshold) {
-				newConfig.threshold = params.get(URL_PARAMS.THRESHOLD) || undefined;
-			}
-		}
-		// Keep the frequency of a link only when the variable offers it, as the
-		// Frequencies control does, so a hand-written value cannot leave the
-		// map with no data. For a variable that is not S2D, `months` and
-		// `seasons` are group labels of that control, never a value. An S2D
-		// variable offers both as values.
-		const frequency = params.get(URL_PARAMS.FREQUENCY);
-		if (frequency) {
-			const variable = createClimateVariable(matchedVariable);
-			const frequencyConfig = variable.getFrequencyConfig();
-			const isOffered = variable instanceof S2DClimateVariable
-				? isFrequencyTypeS2D(frequency)
-				: frequency !== FrequencyType.MONTHLY &&
-					frequency !== FrequencyType.SEASONAL &&
-					!!frequencyConfig &&
-					isFrequencyOffered(frequencyConfig, section, frequency);
-			if (isOffered) {
-				newConfig.frequency = frequency;
-			}
-		}
-		if (params.has(URL_PARAMS.SCENARIO))
-			newConfig.scenario = params.get(URL_PARAMS.SCENARIO) || undefined;
-		if (params.has(URL_PARAMS.DO_COMPARE))
-			newConfig.scenarioCompare = params.get(URL_PARAMS.DO_COMPARE) === '1';
-		if (params.has(URL_PARAMS.COMPARE_TO) && params.get(URL_PARAMS.DO_COMPARE) === '1')
-			newConfig.scenarioCompareTo = params.get(URL_PARAMS.COMPARE_TO) || undefined;
-		
-		if (params.has(URL_PARAMS.INTERACTIVE_REGION))
-			newConfig.interactiveRegion = params.get(URL_PARAMS.INTERACTIVE_REGION) as InteractiveRegionOption;
-		
-		if (params.has(URL_PARAMS.DATA_VALUE))
-			newConfig.dataValue = params.get(URL_PARAMS.DATA_VALUE) || undefined;
-		
-		if (params.has(URL_PARAMS.COLOUR_SCHEME))
-			newConfig.colourScheme = params.get(URL_PARAMS.COLOUR_SCHEME) || undefined;
-		
-		if (params.has(URL_PARAMS.COLOUR_TYPE))
-			newConfig.colourType = params.get(URL_PARAMS.COLOUR_TYPE) || undefined;
-		if (params.has(URL_PARAMS.AVERAGING_TYPE))
-			newConfig.averagingType = params.get(URL_PARAMS.AVERAGING_TYPE) as AveragingType;
-
-		if (params.has(URL_PARAMS.DATE_RANGE)) {
-			const dateRangeStr = params.get(URL_PARAMS.DATE_RANGE);
-			if (dateRangeStr) {
-				newConfig.dateRange = dateRangeStr.split(',');
-				newConfig.dateRangePicked = true;
-				
-				const dateRange = dateRangeStr.split(',');
-				if (dateRange.length > 1) {
-					const endYear = parseInt(dateRange[1]);
-					if (!Number.isNaN(endYear)) {
-						dispatch(setTimePeriodEnd([endYear]));
-					}
-				}
-			}
-		} else if (params.has(URL_PARAMS.PERIOD) && matchedVariable.dateRangeConfig) {
-			const period = parseInt(params.get(URL_PARAMS.PERIOD) || '');
-			const interval = matchedVariable.dateRangeConfig.interval || 30;
-
-			if (!isNaN(period)) {
-				newConfig.dateRange = [
-					(period - interval).toString(),
-					period.toString()
-				];
-
-				dispatch(setTimePeriodEnd([period]));
-			}
-		}
-
-		if (params.has(URL_PARAMS.FORECAST_TYPE)) {
-			try {
-				const paramValue = params.get(URL_PARAMS.FORECAST_TYPE) ?? '';
-				assertIsForecastType(paramValue);
-				newConfig.forecastType = paramValue;
-			} catch (error) {
-				if (!(error instanceof AssertionError)) {
-					const originalError = error as Error;
-					throw new Error(
-						originalError.message,
-						{ cause: originalError },
-					);
-				}
-			}
-		}
-
-		if (params.has(URL_PARAMS.FORECAST_DISPLAY)) {
-			try {
-				const paramValue = params.get(URL_PARAMS.FORECAST_DISPLAY) ?? '';
-				assertIsForecastDisplay(paramValue);
-				newConfig.forecastDisplay = paramValue;
-			} catch (error) {
-				if (!(error instanceof AssertionError)) {
-					const originalError = error as Error;
-					throw new Error(
-						originalError.message,
-						{ cause: originalError },
-					);
-				}
-			}
+		if (timePeriodEnd !== null) {
+			dispatch(setTimePeriodEnd([timePeriodEnd]));
 		}
 
 		dispatch(
 			setClimateVariable(
-				newConfig as ClimateVariableConfigInterface
+				climateVariableConfig
 			)
 		);
 	};
@@ -352,9 +238,9 @@ export const useUrlSync = () => {
 		updateMapOpacityFromUrlParams(params);
 		updateMapCoordinatesFromUrlParams(params);
 
-		if (params.has(URL_PARAMS.LOW_SKILL_MASKED)) {
-			const lowSkillNotVisible = params.get(URL_PARAMS.LOW_SKILL_MASKED) === '0';
-			dispatch(setLowSkillVisibility({ visible: !lowSkillNotVisible }));
+		const lowSkillVisible = parseLowSkillVisibilityFromMapUrlParams(params);
+		if (lowSkillVisible !== undefined) {
+			dispatch(setLowSkillVisibility({ visible: lowSkillVisible }));
 		}
 	}
 

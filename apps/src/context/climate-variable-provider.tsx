@@ -1,17 +1,16 @@
 import React, {
 	useCallback,
 	useContext,
-	useMemo,
 } from 'react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import ClimateVariableContext from '@/hooks/use-climate-variable';
 import { PostData, TaxonomyData } from '@/types/types';
 import {
+	selectClimateVariableInstance,
 	setClimateVariable,
 	updateClimateVariable,
 	updateClimateVariableAnalysisFieldValue,
 } from '@/store/climate-variable-slice';
-import { createClimateVariable } from '@/lib/create-climate-variable';
 import {
 	AveragingType,
 	ClimateVariableInterface,
@@ -81,16 +80,13 @@ export const ClimateVariableProvider: React.FC<{
 	);
 
 	/**
-	 * Returns an instance of a climate variable class, derived from the provided climate variable data.
-	 * @see {@link createClimateVariable}
+	 * The instance of the climate variable class for the configuration in
+	 * the store. The selector builds it once per configuration object, so
+	 * this provider and every other reader of the selector get the same
+	 * instance.
+	 * @see {@link selectClimateVariableInstance}
 	 */
-	const climateVariable = useMemo(
-		(): ClimateVariableInterface | null =>
-			climateVariableData
-				? createClimateVariable(climateVariableData)
-				: null,
-		[climateVariableData]
-	);
+	const climateVariable = useAppSelector(selectClimateVariableInstance);
 
 	/**
 	 * A callback function to select and dispatch a climate variable

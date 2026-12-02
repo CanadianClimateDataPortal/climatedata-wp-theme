@@ -18,9 +18,6 @@ import { selectClimateVariableInstance } from './select-climate-variable-instanc
  * one name to search for.
  */
 
-/**
- * @see {@link isForecastDisplayForecast}
- */
 export const selectIsForecastDisplayForecast = createSelector(
 	[
 		selectClimateVariableInstance,
@@ -28,9 +25,6 @@ export const selectIsForecastDisplayForecast = createSelector(
 	isForecastDisplayForecast,
 );
 
-/**
- * @see {@link isForecastDisplayClimatology}
- */
 export const selectIsForecastDisplayClimatology = createSelector(
 	[
 		selectClimateVariableInstance,
@@ -38,9 +32,6 @@ export const selectIsForecastDisplayClimatology = createSelector(
 	isForecastDisplayClimatology,
 );
 
-/**
- * @see {@link isS2DVariableShownAsForecast}
- */
 export const selectIsS2DVariableShownAsForecast = createSelector(
 	[
 		selectClimateVariableInstance,
@@ -48,9 +39,6 @@ export const selectIsS2DVariableShownAsForecast = createSelector(
 	isS2DVariableShownAsForecast,
 );
 
-/**
- * @see {@link isS2DVariableShownAsClimatology}
- */
 export const selectIsS2DVariableShownAsClimatology = createSelector(
 	[
 		selectClimateVariableInstance,

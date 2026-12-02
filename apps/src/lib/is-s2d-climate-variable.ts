@@ -23,30 +23,14 @@ import type {
  * on each other.
  */
 
-/**
- * The `class` name that the configuration of an S2D variable has.
- */
 const S2D_CLIMATE_VARIABLE_CLASS_NAME = 'S2DClimateVariable';
 
-/**
- * Tells whether a climate variable configuration is the one of an S2D
- * variable.
- *
- * @param config - A climate variable configuration.
- */
 export const isS2DClimateVariableConfig = (
 	config: Pick<ClimateVariableConfigInterface, 'class'>,
 ): boolean => {
 	return config.class === S2D_CLIMATE_VARIABLE_CLASS_NAME;
 };
 
-/**
- * Tells whether a climate variable instance is an S2D variable.
- *
- * @param climateVariable - A climate variable, or `null` or `undefined` when
- *   none is set.
- * @returns `false` when no climate variable is set.
- */
 export const isS2DClimateVariable = (
 	climateVariable: ClimateVariableInterface | null | undefined,
 ): climateVariable is S2DClimateVariable => {

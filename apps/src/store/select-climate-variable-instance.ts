@@ -4,9 +4,6 @@ import { createClimateVariable } from '@/lib/create-climate-variable';
 import type { ClimateVariableInterface } from '@/types/climate-variable-interface';
 
 /**
- * The instance of the climate variable class for the configuration in the
- * store, or `null` when the store has no variable.
- *
  * Memoized on `climateVariable.data`: while that object stays the same, every
  * call returns the same instance, also for code outside a React component,
  * such as another selector.

@@ -81,13 +81,6 @@ export const ClimateVariableProvider: React.FC<{
 		(state) => state.climateVariable
 	);
 
-	/**
-	 * The instance of the climate variable class for the configuration in
-	 * the store. The selector builds it once per configuration object, so
-	 * this provider and every other reader of the selector get the same
-	 * instance.
-	 * @see {@link selectClimateVariableInstance}
-	 */
 	const climateVariable = useAppSelector(selectClimateVariableInstance);
 
 	/**

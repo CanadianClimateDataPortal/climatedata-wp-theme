@@ -19,27 +19,22 @@ import {
 import { DEFAULT_COLOUR_SCHEMES } from '@/lib/constants';
 
 /**
- * Build the configuration to store when the person selects a climate
- * variable.
- *
  * It starts from the static configuration of the selected variable, then
  * carries over each value of the current variable that the selected variable
  * offers too.
  *
- * Pure: it reads only its arguments and changes nothing. `selectClimateVariable`
- * of `ClimateVariableProvider` (`@/context/climate-variable-provider`) calls
- * it, in the Map app and in the Download app, and stores what it returns.
+ * Pure: it reads only its arguments and the static configuration, and
+ * changes nothing. `selectClimateVariable` of `ClimateVariableProvider`
+ * (`@/context/climate-variable-provider`) calls it, in the Map app and in
+ * the Download app, and stores what it returns.
  *
  * @param variable - The selected variable, as WordPress lists it.
- * @param dataset - The dataset the variable belongs to, when known.
  * @param climateVariable - The instance of the current climate variable, or
  *   `null` when none is set.
  * @param climateVariableData - The stored configuration of the current
  *   climate variable, which `climateVariable` was built from, or `null`.
  * @param section - The app that selects the variable. It selects the
  *   frequencies that a variable offers.
- * @returns The configuration of the selected variable, with the values
- *   carried over.
  * @throws When no variable configuration has the id of `variable`, or when
  *   `createClimateVariable` has no class for it.
  */

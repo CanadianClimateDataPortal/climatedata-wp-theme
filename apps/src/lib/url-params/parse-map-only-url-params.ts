@@ -5,9 +5,6 @@ import type {
 } from '@/types/types';
 import { URL_PARAMS } from './param-names';
 
-/**
- * What the Map URL query says about the Map-only elements of the store.
- */
 export interface MapUrlMapOnly {
 	/**
 	 * Percentages, for each opacity the query gives as a number. The store
@@ -57,8 +54,6 @@ export const parseMapOnlyFromMapUrlParams = (
 };
 
 /**
- * Find the dataset that the Map URL query names by its id.
- *
  * @returns The first dataset when the query names none, or one that is not
  *   in the list, so the Map always opens on a dataset. `null` only when the
  *   list is empty.

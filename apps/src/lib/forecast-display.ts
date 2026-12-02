@@ -16,19 +16,8 @@ import {
  *   not S2D too.
  * - `isS2DVariableShownAs…` also requires an S2D variable, the only kind that
  *   has the field.
- *
- * Each check states what it answers when no climate variable is set.
  */
 
-/**
- * Tells whether the forecast display of the variable is "Forecast".
- *
- * It does not check the kind of variable: it is true for a variable that is
- * not S2D, because `getForecastDisplay()` then answers `forecast`.
- *
- * @param climateVariable - The current climate variable, or `null`.
- * @returns `false` when no climate variable is set.
- */
 export const isForecastDisplayForecast = (
 	climateVariable: ClimateVariableInterface | null,
 ): boolean => {
@@ -39,14 +28,6 @@ export const isForecastDisplayForecast = (
 	return climateVariable.getForecastDisplay() === ForecastDisplays.FORECAST;
 };
 
-/**
- * Tells whether the forecast display of the variable is "Climatology".
- *
- * It does not check the kind of variable.
- *
- * @param climateVariable - The current climate variable, or `null`.
- * @returns `false` when no climate variable is set.
- */
 export const isForecastDisplayClimatology = (
 	climateVariable: ClimateVariableInterface | null,
 ): boolean => {
@@ -57,13 +38,6 @@ export const isForecastDisplayClimatology = (
 	return climateVariable.getForecastDisplay() === ForecastDisplays.CLIMATOLOGY;
 };
 
-/**
- * Tells whether the variable is an S2D variable shown as "Forecast".
- *
- * @param climateVariable - The current climate variable, or `null`.
- * @returns `false` when no climate variable is set, and for a variable that
- *   is not S2D.
- */
 export const isS2DVariableShownAsForecast = (
 	climateVariable: ClimateVariableInterface | null,
 ): boolean => {
@@ -71,13 +45,6 @@ export const isS2DVariableShownAsForecast = (
 		isForecastDisplayForecast(climateVariable);
 };
 
-/**
- * Tells whether the variable is an S2D variable shown as "Climatology".
- *
- * @param climateVariable - The current climate variable, or `null`.
- * @returns `false` when no climate variable is set, and for a variable that
- *   is not S2D.
- */
 export const isS2DVariableShownAsClimatology = (
 	climateVariable: ClimateVariableInterface | null,
 ): boolean => {

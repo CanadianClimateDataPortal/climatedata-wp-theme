@@ -16,13 +16,7 @@ import {
 } from '@/types/assertions';
 import { URL_PARAMS } from './param-names';
 
-/**
- * What the Map URL query says about the climate variable.
- */
 export interface MapUrlClimateVariable {
-	/**
-	 * The configuration to store as the current climate variable.
-	 */
 	climateVariableConfig: ClimateVariableConfigInterface;
 	/**
 	 * The end year of the time period, for the time period slider of the
@@ -33,8 +27,6 @@ export interface MapUrlClimateVariable {
 }
 
 /**
- * Read a climate variable configuration from a list of URL parameters.
- *
  * Pure: it reads only its arguments and changes nothing. The Map url-sync
  * hook (`use-url-sync.ts`) calls it when the page loads, and stores what it
  * returns.
@@ -44,6 +36,8 @@ export interface MapUrlClimateVariable {
  * offers. The other parameters each have a condition:
  *
  * - `freq` is kept only when the variable offers that frequency in `section`.
+ *   For an S2D variable, it keeps any S2D frequency and does not read
+ *   `section`.
  * - `fcastType` and `fcastDisp` are kept only when the value is in their own
  *   list of values. The kind of variable is not checked.
  * - `th` is read only when the configuration of the variable has thresholds
@@ -54,7 +48,6 @@ export interface MapUrlClimateVariable {
  *   configuration of the variable has a date range configuration, and the
  *   value is a number.
  *
- * @param params - URL parameters to read from.
  * @param matchedVariable - Base configuration of the variable.
  * @param variableList - The variables of the current dataset, which give the
  *   post id and the title of the variable.

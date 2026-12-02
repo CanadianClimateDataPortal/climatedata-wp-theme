@@ -1,4 +1,5 @@
 export * from './calculate-periods';
+export * from './date-range-sync';
 export * from './forecast-probabilities-bar-chart';
 export * from './forecast-probabilities-categories';
 export * from './utils';

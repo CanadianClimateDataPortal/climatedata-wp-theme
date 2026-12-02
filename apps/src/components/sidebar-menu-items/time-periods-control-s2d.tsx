@@ -11,9 +11,10 @@ import { useS2D } from '@/hooks/use-s2d';
 import { useLocale } from '@/hooks/use-locale';
 import {
 	formatPeriodRange,
-	findPeriodIndexForDateRange,
 	generateSliderLabels,
 	getPeriods,
+	getS2DDateRangeCorrection,
+	matchS2DDateRangeToPeriods,
 } from '@/lib/s2d';
 import { isFrequencyTypeS2DDecadal } from '@/types/assertions';
 import {
@@ -111,16 +112,11 @@ const TimePeriodsControlS2D: React.FC<TimePeriodsControlS2DProps> = ({
 			: null;
 	const isLoadingReleaseDate = releaseDate === null;
 
-	let matchingDatePeriodIndex: number | null = null;
-	let selectedPeriod = 0;
-
-	if (dateRange && periods) {
-		matchingDatePeriodIndex = findPeriodIndexForDateRange(
-			dateRange as [string, string],
-			periods
-		);
-		selectedPeriod = matchingDatePeriodIndex ?? 0;
-	}
+	const {
+		matchingDatePeriodIndex,
+		selectedPeriod,
+		isMatchedEndDifferent,
+	} = matchS2DDateRangeToPeriods(dateRange, periods);
 
 	const isDecadalClimatology =
 		forecastDisplay === ForecastDisplays.CLIMATOLOGY &&
@@ -146,14 +142,6 @@ const TimePeriodsControlS2D: React.FC<TimePeriodsControlS2DProps> = ({
 		controlTooltip = tooltip;
 	}
 
-	// findPeriodIndexForDateRange matches the start date only, so a range kept
-	// from a longer frequency can match a period and still name another end.
-	let isMatchedEndDifferent = false;
-	if (periods && matchingDatePeriodIndex !== null) {
-		const [periodStart, periodEnd] = formatPeriodRange(periods[matchingDatePeriodIndex]);
-		isMatchedEndDifferent = dateRange?.[0] !== periodStart || dateRange?.[1] !== periodEnd;
-	}
-
 	/**
 	 * Ensure the dateRange is synchronized with the selected period.
 	 *
@@ -168,17 +156,19 @@ const TimePeriodsControlS2D: React.FC<TimePeriodsControlS2DProps> = ({
 	 * may have filled it in.
 	 */
 	useEffect(() => {
-		if (!periods) {
+		const correction = getS2DDateRangeCorrection(
+			periods,
+			{
+				matchingDatePeriodIndex,
+				selectedPeriod,
+				isMatchedEndDifferent,
+			},
+		);
+		if (!correction) {
 			return;
 		}
 
-		const period = periods[selectedPeriod];
-
-		if (matchingDatePeriodIndex !== selectedPeriod) {
-			setDateRange(formatPeriodRange(period), false);
-		} else if (isMatchedEndDifferent) {
-			setDateRange(formatPeriodRange(period));
-		}
+		setDateRange(correction.dateRange, correction.picked);
 	}, [
 		matchingDatePeriodIndex,
 		selectedPeriod,

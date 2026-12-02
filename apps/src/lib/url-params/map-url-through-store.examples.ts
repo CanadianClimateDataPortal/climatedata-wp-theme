@@ -59,9 +59,9 @@ import type { MapUrlParamsInput } from './build-map-url-params';
 import type { MapUrlScenario } from './build-map-url-params.examples';
 import type { MapUrlAfterChangeScenario } from './map-url-after-change.examples';
 import { URL_PARAMS } from './param-names';
+import { parseMapOnlyFromMapUrlParams } from './parse-map-only-url-params';
 import {
 	parseClimateVariableFromMapUrlParams,
-	parseLowSkillVisibilityFromMapUrlParams,
 } from './parse-map-url-params';
 import type { MapUrlReadThenWriteScenario } from './parse-map-url-params.examples';
 
@@ -225,7 +225,7 @@ export const mapUrlThroughStoreAfterLink = (
 	);
 	store.dispatch(setMapCoordinates(THROUGH_STORE_FIXTURE_COORDINATES));
 
-	const isLowSkillVisible = parseLowSkillVisibilityFromMapUrlParams(params);
+	const { isLowSkillVisible } = parseMapOnlyFromMapUrlParams(params);
 	if (isLowSkillVisible !== undefined) {
 		store.dispatch(setLowSkillVisibility({ visible: isLowSkillVisible }));
 	}

@@ -192,24 +192,3 @@ export const parseClimateVariableFromMapUrlParams = (
 		timePeriodEnd,
 	};
 };
-
-/**
- * Read from a list of URL parameters whether the low-skill mask of an S2D
- * map is visible.
- *
- * Only `maskLowSkill=0` hides the mask. Any other value shows it.
- *
- * @param params - URL parameters to read from.
- * @returns `undefined` when the query has no `maskLowSkill`, and the map
- *   then keeps the visibility it has.
- */
-export const parseLowSkillVisibilityFromMapUrlParams = (
-	params: URLSearchParams,
-): boolean | undefined => {
-	if (!params.has(URL_PARAMS.LOW_SKILL_MASKED)) {
-		return undefined;
-	}
-
-	const lowSkillNotVisible = params.get(URL_PARAMS.LOW_SKILL_MASKED) === '0';
-	return !lowSkillNotVisible;
-};

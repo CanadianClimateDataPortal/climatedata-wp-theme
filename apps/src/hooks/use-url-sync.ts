@@ -25,11 +25,14 @@ import { initializeUrlSync, setUrlParamsLoaded } from '@/features/url-sync/url-s
 import { normalizePostData } from '@/lib/format';
 import { store } from '@/app/store';
 import { CANADA_CENTER, DEFAULT_ZOOM } from '@/lib/constants';
-import { URL_PARAMS, buildMapUrlParams } from '@/lib/url-params';
-import { MapItemsOpacity } from '@/types/types';
+import {
+	URL_PARAMS,
+	buildMapUrlParams,
+	findDatasetFromMapUrlParams,
+	parseMapOnlyFromMapUrlParams,
+} from '@/lib/url-params';
 import {
 	parseClimateVariableFromMapUrlParams,
-	parseLowSkillVisibilityFromMapUrlParams,
 } from '@/lib/url-params/parse-map-url-params';
 
 /**
@@ -171,79 +174,29 @@ export const useUrlSync = () => {
 	};
 
 	/**
-	 * Update the opacity settings from a list of URL parameters.
-	 *
-	 * The opacity settings in the Redux store are updated directly.
-	 *
-	 * @param params - URL parameters to update from.
-	 */
-	const updateMapOpacityFromUrlParams = (params: URLSearchParams) => {
-		const opacities: [keyof MapItemsOpacity, string][] = [
-			['mapData', URL_PARAMS.DATA_OPACITY],
-			['labels', URL_PARAMS.LABEL_OPACITY],
-		];
-
-		for (const [storeKey, urlParam] of opacities) {
-			const dataOpacityStr = params.get(urlParam);
-			if (dataOpacityStr) {
-				const opacityNum = parseInt(dataOpacityStr);
-				if (!isNaN(opacityNum)) {
-					dispatch(
-						setOpacity({
-							key: storeKey,
-							value: opacityNum,
-						})
-					);
-				}
-			}
-		}
-	};
-
-	/**
-	 * Update the map coordinates configurations from a list of URL parameters.
-	 *
-	 * The map's Redux store is updated directly.
-	 *
-	 * @param params - URL parameters to update from.
-	 */
-	const updateMapCoordinatesFromUrlParams = (params: URLSearchParams) => {
-		const lat = params.get(URL_PARAMS.LATITUDE);
-		const lng = params.get(URL_PARAMS.LONGITUDE);
-		const zoom = params.get(URL_PARAMS.ZOOM_LEVEL);
-		
-		if (lat && lng && zoom) {
-			const latNum = parseFloat(lat);
-			const lngNum = parseFloat(lng);
-			const zoomNum = parseInt(zoom);
-			
-			if (!isNaN(latNum) && !isNaN(lngNum) && !isNaN(zoomNum)) {
-				isUpdatingFromMapRef.current = true;
-				
-				dispatch(
-					setMapCoordinates({
-						lat: latNum,
-						lng: lngNum,
-						zoom: zoomNum
-					})
-				);
-				
-				setTimeout(() => {
-					isUpdatingFromMapRef.current = false;
-				}, 10);
-			}
-		}
-	};
-
-	/**
 	 * Update the Map store entries from a list of URL parameters.
 	 */
 	const updateMapStoreFromUrlParams = (params: URLSearchParams) => {
-		updateMapOpacityFromUrlParams(params);
-		updateMapCoordinatesFromUrlParams(params);
+		const {
+			opacities,
+			mapCoordinates,
+			isLowSkillVisible,
+		} = parseMapOnlyFromMapUrlParams(params);
 
-		const lowSkillVisible = parseLowSkillVisibilityFromMapUrlParams(params);
-		if (lowSkillVisible !== undefined) {
-			dispatch(setLowSkillVisibility({ visible: lowSkillVisible }));
+		for (const opacity of opacities) {
+			dispatch(setOpacity(opacity));
+		}
+
+		if (mapCoordinates) {
+			isUpdatingFromMapRef.current = true;
+			dispatch(setMapCoordinates(mapCoordinates));
+			setTimeout(() => {
+				isUpdatingFromMapRef.current = false;
+			}, 10);
+		}
+
+		if (isLowSkillVisible !== undefined) {
+			dispatch(setLowSkillVisibility({ visible: isLowSkillVisible }));
 		}
 	}
 
@@ -256,33 +209,16 @@ export const useUrlSync = () => {
 	 * @param params - URL parameters from which to retrieve the dataset's id.
 	 */
 	const setDatasetFromUrlParams = async (params: URLSearchParams) => {
-		const datasetParam = params.get(URL_PARAMS.DATASET);
-		
 		try {
 			// Fetch actual dataset objects
 			const datasets = await fetchTaxonomyData('datasets', 'map');
 
-			if (datasetParam) {
-				const datasetParamNum = parseInt(datasetParam);
-				
-				if (!isNaN(datasetParamNum)) {
-					const matchedDataset = datasets.find(dataset => dataset.term_id === datasetParamNum);
-					
-					if (matchedDataset) {
-						// Set the matched dataset
-						dispatch(setDataset(matchedDataset));
-						return matchedDataset;
-					}
-				}
+			const selectedDataset = findDatasetFromMapUrlParams(params, datasets);
+			if (selectedDataset) {
+				dispatch(setDataset(selectedDataset));
 			}
-			
-			// If no dataset param or match not found, use the first dataset
-			if (datasets.length > 0) {
-				dispatch(setDataset(datasets[0]));
-				return datasets[0];
-			}
-			
-			return null;
+
+			return selectedDataset;
 		} catch (error) {
 			console.error('Error fetching datasets:', error);
 			return null;

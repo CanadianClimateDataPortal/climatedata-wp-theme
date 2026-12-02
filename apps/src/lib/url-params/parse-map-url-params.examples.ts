@@ -25,9 +25,9 @@ import {
 	type MapUrlParamsInput,
 } from './build-map-url-params';
 import { URL_PARAMS } from './param-names';
+import { parseMapOnlyFromMapUrlParams } from './parse-map-only-url-params';
 import {
 	parseClimateVariableFromMapUrlParams,
-	parseLowSkillVisibilityFromMapUrlParams,
 } from './parse-map-url-params';
 
 /**
@@ -246,6 +246,6 @@ export const readThenWriteMapUrl = (
 		opacityPicked: scenario.mapState?.opacityPicked ?? { mapData: false, labels: false },
 		mapCoordinates: READ_THEN_WRITE_FIXTURE_COORDINATES,
 		// The map shows the low-skill mask until a query hides it.
-		isLowSkillVisible: parseLowSkillVisibilityFromMapUrlParams(params) ?? true,
+		isLowSkillVisible: parseMapOnlyFromMapUrlParams(params).isLowSkillVisible ?? true,
 	}).toString();
 };

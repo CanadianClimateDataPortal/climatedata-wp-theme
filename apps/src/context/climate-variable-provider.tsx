@@ -14,7 +14,6 @@ import {
 import { createClimateVariable } from '@/lib/create-climate-variable';
 import {
 	AveragingType,
-	ClimateVariableConfigInterface,
 	ClimateVariableInterface,
 	FileFormatType,
 	ForecastDisplay,
@@ -24,6 +23,7 @@ import {
 	InteractiveRegionOption,
 } from '@/types/climate-variable-interface';
 import { buildConfigForSelectedClimateVariable } from '@/lib/build-config-for-selected-climate-variable';
+import { buildPayloadForVersionPick } from '@/lib/version-pick';
 import {
 	formatUTCDate,
 } from '@/lib/utils';
@@ -132,24 +132,12 @@ export const ClimateVariableProvider: React.FC<{
 	 */
 	const setVersion = useCallback(
 		(version: string) => {
-			// Get current climate variable data
-			const currentData = climateVariableData;
-			if (!currentData || currentData.version === version) return;
-
-			const updatePayload: Partial<ClimateVariableConfigInterface> = {
+			const updatePayload = buildPayloadForVersionPick(
+				climateVariableData,
+				climateVariable,
 				version,
-			};
-
-			// A version pick is no scenario pick, so it stores no scenario. A
-			// stored scenario stays when the new version lists it. Otherwise the
-			// payload clears it, and the scenario getter gives the default.
-			const scenario = currentData.scenario;
-			if (
-				scenario != null &&
-				!climateVariable?.getScenariosConfig()?.[version]?.includes(scenario)
-			) {
-				updatePayload.scenario = null;
-			}
+			);
+			if (!updatePayload) return;
 
 			dispatch(updateClimateVariable(updatePayload));
 		},

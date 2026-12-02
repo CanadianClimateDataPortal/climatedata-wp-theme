@@ -5,7 +5,7 @@ import {
 	ClimateVariableConfigInterface,
 	ClimateVariableInterface,
 } from '@/types/climate-variable-interface';
-import S2DClimateVariable from '@/lib/s2d-climate-variable';
+import { isS2DClimateVariable } from '@/lib/is-s2d-climate-variable';
 import { isFrequencyTypeS2D } from '@/types/assertions';
 import {
 	colourSchemeOfferedBy,
@@ -154,8 +154,8 @@ export const buildConfigForSelectedClimateVariable = (
 		if (previousFrequency) {
 			const frequencyConfig = newVariable.getFrequencyConfig();
 			if (
-				!(climateVariable instanceof S2DClimateVariable) &&
-				!(newVariable instanceof S2DClimateVariable) &&
+				!isS2DClimateVariable(climateVariable) &&
+				!isS2DClimateVariable(newVariable) &&
 				frequencyConfig &&
 				isFrequencyOffered(
 					frequencyConfig,
@@ -178,7 +178,7 @@ export const buildConfigForSelectedClimateVariable = (
 			previousForecastDisplay ||
 			previousForecastType
 		) {
-			if (newVariable instanceof S2DClimateVariable) {
+			if (isS2DClimateVariable(newVariable)) {
 				if (previousForecastType) {
 					newData.forecastType = previousForecastType;
 				}
@@ -223,8 +223,8 @@ export const buildConfigForSelectedClimateVariable = (
 			previousVariable
 		) {
 			if (
-				previousVariable instanceof S2DClimateVariable &&
-				newVariable instanceof S2DClimateVariable
+				isS2DClimateVariable(previousVariable) &&
+				isS2DClimateVariable(newVariable)
 			) {
 				if (
 					previousS2DFrequency &&
@@ -251,8 +251,8 @@ export const buildConfigForSelectedClimateVariable = (
 			previousVariable
 		) {
 			if (
-				!(previousVariable instanceof S2DClimateVariable) &&
-				!(newVariable instanceof S2DClimateVariable)
+				!isS2DClimateVariable(previousVariable) &&
+				!isS2DClimateVariable(newVariable)
 			) {
 				const dateRange = dateRangeOfferedBy(
 					newVariable.getDateRangeConfig(),

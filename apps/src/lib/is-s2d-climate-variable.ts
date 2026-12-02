@@ -1,11 +1,5 @@
-import type S2DClimateVariable from '@/lib/s2d-climate-variable';
-import type {
-	ClimateVariableConfigInterface,
-	ClimateVariableInterface,
-} from '@/types/climate-variable-interface';
-
 /**
- * The one place that answers "is this an S2D (Seasonal To Decadal) climate
+ * The named checks that answer "is this an S2D (Seasonal To Decadal) climate
  * variable?".
  *
  * There are two forms, because some code has the instance of the climate
@@ -22,6 +16,12 @@ import type {
  * components that read the store: a value import here would make them depend
  * on each other.
  */
+
+import type S2DClimateVariable from '@/lib/s2d-climate-variable';
+import type {
+	ClimateVariableConfigInterface,
+	ClimateVariableInterface,
+} from '@/types/climate-variable-interface';
 
 const S2D_CLIMATE_VARIABLE_CLASS_NAME = 'S2DClimateVariable';
 

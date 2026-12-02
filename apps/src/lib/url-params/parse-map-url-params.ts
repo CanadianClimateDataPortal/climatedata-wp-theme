@@ -35,9 +35,9 @@ export interface MapUrlClimateVariable {
  * and `dateRange` is taken as it is, with no check against what the variable
  * offers. The other parameters each have a condition:
  *
- * - `freq` is kept only when the variable offers that frequency in `section`.
- *   For an S2D variable, it keeps any S2D frequency and does not read
- *   `section`.
+ * - `freq` is kept only when it is an S2D frequency, for an S2D variable,
+ *   and only when the variable offers it in `section`, for any other
+ *   variable.
  * - `fcastType` and `fcastDisp` are kept only when the value is in their own
  *   list of values. The kind of variable is not checked.
  * - `th` is read only when the configuration of the variable has thresholds

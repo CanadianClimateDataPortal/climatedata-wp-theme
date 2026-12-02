@@ -1,9 +1,3 @@
-import { isS2DClimateVariable } from '@/lib/is-s2d-climate-variable';
-import {
-	type ClimateVariableInterface,
-	ForecastDisplays,
-} from '@/types/climate-variable-interface';
-
 /**
  * Named checks on the "Forecast Display" field, which shows either the
  * forecast or the climatology.
@@ -17,6 +11,12 @@ import {
  * - `isS2DVariableShownAs…` also requires an S2D variable, the only kind that
  *   has the field.
  */
+
+import { isS2DClimateVariable } from '@/lib/is-s2d-climate-variable';
+import {
+	type ClimateVariableInterface,
+	ForecastDisplays,
+} from '@/types/climate-variable-interface';
 
 export const isForecastDisplayForecast = (
 	climateVariable: ClimateVariableInterface | null,

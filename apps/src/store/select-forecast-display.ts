@@ -1,12 +1,3 @@
-import { createSelector } from '@reduxjs/toolkit';
-import {
-	isForecastDisplayClimatology,
-	isForecastDisplayForecast,
-	isS2DVariableShownAsClimatology,
-	isS2DVariableShownAsForecast,
-} from '@/lib/forecast-display';
-import { selectClimateVariableInstance } from './select-climate-variable-instance';
-
 /**
  * Named checks on the "Forecast Display" field, for the climate variable in
  * the store.
@@ -17,6 +8,15 @@ import { selectClimateVariableInstance } from './select-climate-variable-instanc
  * with `useAppSelector`, so that the same condition is written once and has
  * one name to search for.
  */
+
+import { createSelector } from '@reduxjs/toolkit';
+import {
+	isForecastDisplayClimatology,
+	isForecastDisplayForecast,
+	isS2DVariableShownAsClimatology,
+	isS2DVariableShownAsForecast,
+} from '@/lib/forecast-display';
+import { selectClimateVariableInstance } from './select-climate-variable-instance';
 
 export const selectIsForecastDisplayForecast = createSelector(
 	[

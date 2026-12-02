@@ -6,8 +6,8 @@
  *
  * - `isForecastDisplay…` looks at the forecast display only. Every climate
  *   variable class answers `getForecastDisplay()`, and a variable that has no
- *   such field answers `forecast`. So these are true for a variable that is
- *   not S2D too.
+ *   such field answers `forecast`. So with no display stored, only
+ *   `isForecastDisplayForecast` is true, for any variable.
  * - `isS2DVariableShownAs…` also requires an S2D variable, the only kind that
  *   has the field.
  */

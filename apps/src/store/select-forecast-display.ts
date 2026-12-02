@@ -3,10 +3,9 @@
  * the store.
  *
  * Each selector applies one function of `@/lib/forecast-display` to the
- * current climate variable. That function holds the logic, and says what the
- * check answers when no climate variable is set. A component reads a check
- * with `useAppSelector`, so that the same condition is written once and has
- * one name to search for.
+ * current climate variable. That function holds the logic. A component reads
+ * a check with `useAppSelector`, so that the same condition is written once
+ * and has one name to search for.
  */
 
 import { createSelector } from '@reduxjs/toolkit';

@@ -19,9 +19,9 @@ import {
 import { DEFAULT_COLOUR_SCHEMES } from '@/lib/constants';
 
 /**
- * It starts from the static configuration of the selected variable, then
- * carries over each value of the current variable that the selected variable
- * offers too.
+ * The function starts from the static configuration of the selected
+ * variable, then carries over each value of the current variable that the
+ * selected variable offers.
  *
  * Pure: it reads only its arguments and the static configuration, and
  * changes nothing. `selectClimateVariable` of `ClimateVariableProvider`

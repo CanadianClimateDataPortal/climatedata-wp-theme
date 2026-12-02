@@ -36,10 +36,10 @@ import {
 	setOpacity,
 } from '@/features/map/map-slice';
 import { selectMapUrlSearch } from '@/features/url-sync/url-sync-slice';
-import { buildConfigForSelectedClimateVariable } from '@/lib/build-config-for-selected-climate-variable';
 import {
+	buildConfigForSelectedClimateVariable,
 	buildPayloadForVersionPick,
-} from '@/lib/version-pick';
+} from '@/lib/climate-variable-change';
 import {
 	setClimateVariable,
 	updateClimateVariable,

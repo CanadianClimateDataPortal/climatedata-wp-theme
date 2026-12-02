@@ -21,8 +21,10 @@ import {
 	GridRegion,
 	InteractiveRegionOption,
 } from '@/types/climate-variable-interface';
-import { buildConfigForSelectedClimateVariable } from '@/lib/build-config-for-selected-climate-variable';
-import { buildPayloadForVersionPick } from '@/lib/version-pick';
+import {
+	buildConfigForSelectedClimateVariable,
+	buildPayloadForVersionPick,
+} from '@/lib/climate-variable-change';
 import {
 	formatUTCDate,
 } from '@/lib/utils';

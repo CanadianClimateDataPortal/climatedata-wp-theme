@@ -14,8 +14,8 @@
  * component:
  *
  * - The person picks a version: `buildPayloadForVersionPick`
- *   (`@/lib/version-pick`) says what to store, and the scenario repeats the
- *   calls of the Versions dropdown around it.
+ *   (`@/lib/climate-variable-change`) says what to store, and the scenario
+ *   repeats the calls of the Versions dropdown around it.
  * - The person selects another variable: `buildConfigForSelectedClimateVariable`
  *   builds the next selection, for the Map or the Download app.
  * - The person changes one field of the current variable: the
@@ -26,17 +26,17 @@
  * The scenarios read the real variable configurations, because the code under
  * test looks a variable up by its id.
  *
- * @see {@link ../build-config-for-selected-climate-variable.ts} — a variable change
+ * @see {@link ../climate-variable-change/README.md} — a variable change, a version pick
  * @see {@link ../../store/climate-variable-slice.ts} — updateClimateVariable
  * @see {@link ./build-map-url-params.ts} — the writer
  */
 
 import { ClimateVariables } from '@/config/climate-variables.config';
-import { buildConfigForSelectedClimateVariable } from '@/lib/build-config-for-selected-climate-variable';
-import { createClimateVariable } from '@/lib/create-climate-variable';
 import {
+	buildConfigForSelectedClimateVariable,
 	buildPayloadForVersionPick,
-} from '@/lib/version-pick';
+} from '@/lib/climate-variable-change';
+import { createClimateVariable } from '@/lib/create-climate-variable';
 import climateVariableReducer, {
 	updateClimateVariable,
 } from '@/store/climate-variable-slice';

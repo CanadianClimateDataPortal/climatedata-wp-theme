@@ -34,7 +34,7 @@ import {
 	setDataset,
 } from '@/features/download/download-slice';
 import { selectDownloadUrlSearch } from '@/features/download/download-url-sync-slice';
-import { buildConfigForSelectedClimateVariable } from '@/lib/build-config-for-selected-climate-variable';
+import { buildConfigForSelectedClimateVariable } from '@/lib/climate-variable-change';
 import {
 	buildResetPayloadForStepsAfter,
 	determineStepApplicable,

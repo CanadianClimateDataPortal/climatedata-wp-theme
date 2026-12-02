@@ -177,26 +177,22 @@ export const useUrlSync = () => {
 	 * Update the Map store entries from a list of URL parameters.
 	 */
 	const updateMapStoreFromUrlParams = (params: URLSearchParams) => {
-		const {
-			opacities,
-			mapCoordinates,
-			isLowSkillVisible,
-		} = parseMapOnlyFromMapUrlParams(params);
+		const fromUrl = parseMapOnlyFromMapUrlParams(params);
 
-		for (const opacity of opacities) {
-			dispatch(setOpacity(opacity));
+		for (const opacityFromUrl of fromUrl.opacities) {
+			dispatch(setOpacity(opacityFromUrl));
 		}
 
-		if (mapCoordinates) {
+		if (fromUrl.mapCoordinates) {
 			isUpdatingFromMapRef.current = true;
-			dispatch(setMapCoordinates(mapCoordinates));
+			dispatch(setMapCoordinates(fromUrl.mapCoordinates));
 			setTimeout(() => {
 				isUpdatingFromMapRef.current = false;
 			}, 10);
 		}
 
-		if (isLowSkillVisible !== undefined) {
-			dispatch(setLowSkillVisibility({ visible: isLowSkillVisible }));
+		if (fromUrl.isLowSkillVisible !== undefined) {
+			dispatch(setLowSkillVisibility({ visible: fromUrl.isLowSkillVisible }));
 		}
 	}
 

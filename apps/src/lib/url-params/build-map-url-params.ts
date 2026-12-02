@@ -1,4 +1,5 @@
 import { ClimateVariables } from '@/config/climate-variables.config';
+import { isS2DClimateVariableConfig } from '@/lib/is-s2d-climate-variable';
 import type {
 	ClimateVariableConfigInterface,
 } from '@/types/climate-variable-interface';
@@ -68,7 +69,7 @@ const addClimateVariableParamsToUrl = (
 	// Add date range. An S2D date range is added only once picked, because
 	// its time period control fills the first period by itself.
 	const isUnpickedS2DDateRange =
-		climateData.class === 'S2DClimateVariable' &&
+		isS2DClimateVariableConfig(climateData) &&
 		!climateData.dateRangePicked;
 	if (climateData.dateRange &&
 		climateData.dateRange.length > 0 &&

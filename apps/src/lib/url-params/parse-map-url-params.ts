@@ -5,7 +5,7 @@ import {
 	InteractiveRegionOption,
 } from '@/types/climate-variable-interface';
 import { createClimateVariable } from '@/lib/create-climate-variable';
-import S2DClimateVariable from '@/lib/s2d-climate-variable';
+import { isS2DClimateVariable } from '@/lib/is-s2d-climate-variable';
 import { isFrequencyOffered } from '@/lib/utils';
 import type { PostData } from '@/types/types';
 import {
@@ -96,7 +96,7 @@ export const parseClimateVariableFromMapUrlParams = (
 	if (frequency) {
 		const variable = createClimateVariable(matchedVariable);
 		const frequencyConfig = variable.getFrequencyConfig();
-		const isOffered = variable instanceof S2DClimateVariable
+		const isOffered = isS2DClimateVariable(variable)
 			? isFrequencyTypeS2D(frequency)
 			: frequency !== FrequencyType.MONTHLY &&
 				frequency !== FrequencyType.SEASONAL &&

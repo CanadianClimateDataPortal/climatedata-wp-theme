@@ -1,4 +1,4 @@
-import S2DClimateVariable from '@/lib/s2d-climate-variable';
+import { isS2DClimateVariable } from '@/lib/is-s2d-climate-variable';
 import {
 	type ClimateVariableInterface,
 	ForecastDisplays,
@@ -67,7 +67,7 @@ export const isForecastDisplayClimatology = (
 export const isS2DVariableShownAsForecast = (
 	climateVariable: ClimateVariableInterface | null,
 ): boolean => {
-	return climateVariable instanceof S2DClimateVariable &&
+	return isS2DClimateVariable(climateVariable) &&
 		isForecastDisplayForecast(climateVariable);
 };
 
@@ -81,6 +81,6 @@ export const isS2DVariableShownAsForecast = (
 export const isS2DVariableShownAsClimatology = (
 	climateVariable: ClimateVariableInterface | null,
 ): boolean => {
-	return climateVariable instanceof S2DClimateVariable &&
+	return isS2DClimateVariable(climateVariable) &&
 		isForecastDisplayClimatology(climateVariable);
 };

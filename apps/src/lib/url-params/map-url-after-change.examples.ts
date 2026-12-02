@@ -10,8 +10,12 @@
  * as an edit to one named scenario. Some scenarios pin a behaviour that looks
  * wrong; their comment says so.
  *
- * Two kinds of change are covered, the ones that run with no React component:
+ * Three kinds of change are covered, the ones that run with no React
+ * component:
  *
+ * - The person picks a version: `buildPayloadForVersionPick` and
+ *   `isVersionShown` (`@/lib/version-pick`) make the two decisions, and the
+ *   scenario repeats the calls of the Versions dropdown around them.
  * - The person selects another variable: `buildConfigForSelectedClimateVariable`
  *   builds the next selection, for the Map or the Download app.
  * - The person changes one field of the current variable: the
@@ -30,6 +34,10 @@
 import { ClimateVariables } from '@/config/climate-variables.config';
 import { buildConfigForSelectedClimateVariable } from '@/lib/build-config-for-selected-climate-variable';
 import { createClimateVariable } from '@/lib/create-climate-variable';
+import {
+	buildPayloadForVersionPick,
+	isVersionShown,
+} from '@/lib/version-pick';
 import climateVariableReducer, {
 	updateClimateVariable,
 } from '@/store/climate-variable-slice';
@@ -56,6 +64,7 @@ type Choices = Partial<ClimateVariableConfigInterface>;
  * - `selectVariable`: another variable, in the app that `section` names.
  * - `updateField`: one field of the current variable, with the payload of
  *   `updateClimateVariable`.
+ * - `pickVersion`: a version in the Versions dropdown of the Map.
  */
 type Change =
 	| {
@@ -66,6 +75,10 @@ type Change =
 	| {
 		readonly kind: 'updateField';
 		readonly payload: Choices;
+	}
+	| {
+		readonly kind: 'pickVersion';
+		readonly version: string;
 	};
 
 /**
@@ -367,9 +380,92 @@ export const afterScenarioPickLoneCompareIsKept = (): MapUrlAfterChangeScenario 
 });
 
 /**
+ * A pick of another version that does not list the stored scenario: the
+ * scenario leaves the query, and so does the scenario comparison. The map
+ * then shows the default scenario of the picked version.
+ *
+ * @returns Scenario expecting `ver` and no `scen`, `cmp` or `cmpTo`.
+ */
+export const afterVersionPickScenarioNotListedIsCleared = (): MapUrlAfterChangeScenario => ({
+	label: 'version pick: a scenario that the version does not list is cleared, with the comparison',
+	variableId: 'hottest_day',
+	choices: {
+		scenario: 'ssp585',
+		scenarioCompare: true,
+		scenarioCompareTo: 'ssp126',
+	},
+	change: { kind: 'pickVersion', version: 'cmip5' },
+	expected:
+		'var=hottest_day&th=tx_max&ver=cmip5&dataset=30' +
+		'&lat=45.50000&lng=-73.60000&zoom=7',
+});
+
+/**
+ * A pick of another version that lists the stored scenario: the scenario
+ * stays in the query. Here the scenario came from a link with no version, so
+ * the version shown before the pick did not list it.
+ *
+ * @returns Scenario expecting `scen` and `ver`.
+ */
+export const afterVersionPickScenarioListedIsKept = (): MapUrlAfterChangeScenario => ({
+	label: 'version pick: a scenario that the version lists is kept',
+	variableId: 'hottest_day',
+	choices: {
+		scenario: 'rcp45',
+	},
+	change: { kind: 'pickVersion', version: 'cmip5' },
+	expected:
+		'var=hottest_day&th=tx_max&scen=rcp45&ver=cmip5&dataset=30' +
+		'&lat=45.50000&lng=-73.60000&zoom=7',
+});
+
+/**
+ * A pick of the version that is already stored: nothing changes. The
+ * scenario comparison stays.
+ *
+ * @returns Scenario expecting the same query as before the pick.
+ */
+export const afterVersionRepickOfStoredVersionNothingChanges = (): MapUrlAfterChangeScenario => ({
+	label: 'version re-pick of the stored version: nothing changes',
+	variableId: 'hottest_day',
+	choices: {
+		version: 'cmip5',
+		scenario: 'rcp85',
+		scenarioCompare: true,
+		scenarioCompareTo: 'rcp26',
+	},
+	change: { kind: 'pickVersion', version: 'cmip5' },
+	expected:
+		'var=hottest_day&th=tx_max&scen=rcp85&cmp=1&cmpTo=rcp26&ver=cmip5&dataset=30' +
+		'&lat=45.50000&lng=-73.60000&zoom=7',
+});
+
+/**
+ * A pick of the version that the dropdown shows when none is stored, the
+ * default one: the version enters the query, because the person named it.
+ * The scenario and the scenario comparison stay.
+ *
+ * @returns Scenario expecting `ver` added, and `scen`, `cmp`, `cmpTo` kept.
+ */
+export const afterVersionRepickOfShownVersionIsStored = (): MapUrlAfterChangeScenario => ({
+	label: 'version re-pick of the shown default version: it is stored, the comparison is kept',
+	variableId: 'hottest_day',
+	choices: {
+		scenario: 'ssp585',
+		scenarioCompare: true,
+		scenarioCompareTo: 'ssp126',
+	},
+	change: { kind: 'pickVersion', version: 'cmip6' },
+	expected:
+		'var=hottest_day&th=tx_max&scen=ssp585&cmp=1&cmpTo=ssp126&ver=cmip6&dataset=30' +
+		'&lat=45.50000&lng=-73.60000&zoom=7',
+});
+
+/**
  * Every scenario, in table order. Fed straight into `test.each`.
  *
- * @returns The variable change scenarios, then the field change scenarios.
+ * @returns The variable change scenarios, the field change scenarios, then
+ * the version pick scenarios.
  */
 export const mapUrlAfterChangeScenarios = (): readonly MapUrlAfterChangeScenario[] => [
 	afterVariableChangeProjectionKeepsOfferedValues(),
@@ -385,6 +481,10 @@ export const mapUrlAfterChangeScenarios = (): readonly MapUrlAfterChangeScenario
 	afterScenarioPickUncheckedVersionIsKept(),
 	afterScenarioPickEqualToComparedScenarioBothAreKept(),
 	afterScenarioPickLoneCompareIsKept(),
+	afterVersionPickScenarioNotListedIsCleared(),
+	afterVersionPickScenarioListedIsKept(),
+	afterVersionRepickOfStoredVersionNothingChanges(),
+	afterVersionRepickOfShownVersionIsStored(),
 ];
 
 /**
@@ -400,6 +500,51 @@ const findVariableConfig = (
 		throw new Error(`No variable configuration has the id: ${variableId}`);
 	}
 	return config;
+};
+
+/**
+ * Give the selection after a version pick in the Versions dropdown of the
+ * Map.
+ *
+ * It repeats, in the same order, what the dropdown
+ * (`@/components/sidebar-menu-items/versions-dropdown`) and the provider
+ * (`@/context/climate-variable-provider`) do, with the same functions for
+ * the two decisions:
+ *
+ * 1. `setVersion` stores what `buildPayloadForVersionPick` gives, when it
+ *    gives something.
+ * 2. Unless the picked version is the one already shown (`isVersionShown`),
+ *    the dropdown unchecks the scenario comparison, then clears the compared
+ *    scenario.
+ *
+ * All three steps of one pick read the selection as it was before the pick.
+ *
+ * @param before - The selection before the pick.
+ * @param version - The picked version.
+ */
+const dataAfterVersionPick = (
+	before: ClimateVariableConfigInterface,
+	version: string,
+): ClimateVariableConfigInterface | null => {
+	const climateVariable = createClimateVariable(before);
+	const isShownVersion = isVersionShown(climateVariable, version);
+
+	let state: ReturnType<typeof climateVariableReducer> = {
+		data: before,
+		searchQuery: '',
+	};
+
+	const payload = buildPayloadForVersionPick(before, climateVariable, version);
+	if (payload) {
+		state = climateVariableReducer(state, updateClimateVariable(payload));
+	}
+
+	if (!isShownVersion) {
+		state = climateVariableReducer(state, updateClimateVariable({ scenarioCompare: false }));
+		state = climateVariableReducer(state, updateClimateVariable({ scenarioCompareTo: null }));
+	}
+
+	return state.data;
 };
 
 /**
@@ -430,11 +575,13 @@ export const mapUrlAfterChange = (
 			before,
 			change.section,
 		);
-	} else {
+	} else if (change.kind === 'updateField') {
 		after = climateVariableReducer(
 			{ data: before, searchQuery: '' },
 			updateClimateVariable(change.payload),
 		).data;
+	} else {
+		after = dataAfterVersionPick(before, change.version);
 	}
 
 	if (!after) {

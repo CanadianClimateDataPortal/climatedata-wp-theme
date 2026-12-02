@@ -72,7 +72,6 @@ export const parseClimateVariableFromMapUrlParams = (
 	};
 	let timePeriodEnd: number | null = null;
 
-	// Find the matching post data from the variable list if available
 	const matchingPostData = variableList.find(post => post.id === matchedVariable.id);
 
 	if (matchingPostData) {

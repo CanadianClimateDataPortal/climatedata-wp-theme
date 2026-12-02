@@ -25,9 +25,7 @@ export const buildPayloadForVersionPick = (
 	climateVariable: ClimateVariableInterface | null,
 	version: string,
 ): Partial<ClimateVariableConfigInterface> | null => {
-	// Get current climate variable data
-	const currentData = climateVariableData;
-	if (!currentData || currentData.version === version) return null;
+	if (!climateVariableData || climateVariableData.version === version) return null;
 
 	const updatePayload: Partial<ClimateVariableConfigInterface> = {
 		version,
@@ -36,7 +34,7 @@ export const buildPayloadForVersionPick = (
 	// A version pick is no scenario pick, so it stores no scenario. A
 	// stored scenario stays when the new version lists it. Otherwise the
 	// payload clears it, and the scenario getter gives the default.
-	const scenario = currentData.scenario;
+	const scenario = climateVariableData.scenario;
 	if (
 		scenario != null &&
 		!climateVariable?.getScenariosConfig()?.[version]?.includes(scenario)

@@ -55,7 +55,6 @@ export const buildConfigForSelectedClimateVariable = (
 	);
 
 	if (matchedVariable) {
-		// Combine important properties from API with the config data.
 		const newData: ClimateVariableConfigInterface = {
 			...matchedVariable,
 			postId: variable.postId,

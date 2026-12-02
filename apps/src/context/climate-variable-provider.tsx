@@ -6,11 +6,11 @@ import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import ClimateVariableContext from '@/hooks/use-climate-variable';
 import { PostData, TaxonomyData } from '@/types/types';
 import {
-	selectClimateVariableInstance,
 	setClimateVariable,
 	updateClimateVariable,
 	updateClimateVariableAnalysisFieldValue,
 } from '@/store/climate-variable-slice';
+import { selectClimateVariableInstance } from '@/store/select-climate-variable-instance';
 import {
 	AveragingType,
 	ClimateVariableInterface,

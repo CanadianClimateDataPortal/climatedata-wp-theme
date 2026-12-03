@@ -51,7 +51,7 @@ interface UserInterfaceSelectionState {
  *
  * Continuing here with example of: **`?var=wet_days&dataset=216`**  <https://dev-en.climatedata.ca/maps/?var=wet_days&dataset=216&lat=45.93348&lng=-71.29921&zoom=10>
  */
-const whatIsCurrentlySelectedByUser: UserInterfaceSelectionState = {
+export const whatIsCurrentlySelectedByUser: UserInterfaceSelectionState = {
 	global: {
 		var: 'wet_days',				// Contrary to the other fields, when not selected by user, this must become what was resolved and explicitly set
 		dataset: '216',					// Same as above. var and dataset are special cases.
@@ -97,26 +97,23 @@ const initialState: UserInterfaceSelectionState = {
 	}
 }
 
-
 const slice = createSlice({
 	name: 'what-is-currently-applicable-requested-by-user',
 	initialState,
 	reducers: {
-		// Most likely NOT the way to do!! We'll see.
+		// Most likely NOT the way to do!! We'll see. GOSH I MISS VUEX. Heck. Even Angular RxJS' is nicer than this!
 		setDataset(
-			state,
+			_state,
 			action: PayloadAction<unknown | null>,
 		) {
 			setDataset(action.payload)
 		},
-		//setVariable,
-		// setThresholdValue,
+		// setVariable,
 		// setInteractiveRegion,
 		// setMapCoordinates,
+		// setReleaseDate,
+		// setThresholdValue,
 	},
 });
 
-export const {
-	setReleaseDate,
-	setReleaseDateIsLoading,
-} = slice.actions;
+export default slice.reducer;

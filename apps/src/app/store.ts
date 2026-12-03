@@ -19,6 +19,19 @@ import s2dReducer from '@/features/s2d/s2d-slice';
 // API Slices and Reducers - Fetch requests that are going to populate the store
 import { wpApiSlice } from '@/services/wp-node';
 
+/*
+const whatIsSelected = {
+	data: {
+		scen: null,
+		ver: 'cmip5',
+		dataset: 222,
+		var: 's2d_cool_shit',
+	},
+	map: {},
+	download: {},
+};
+*/
+
 /**
  * Configures and exports the Redux store for the application.
  *
@@ -40,6 +53,7 @@ export const store = configureStore({
 		downloadUrlSync: downloadUrlSyncReducer,
 		s2d: s2dReducer,
 		[wpApiSlice.reducerPath]: wpApiSlice.reducer,
+		// whatIsSelected,
 	},
 	middleware: (getDefaultMiddleware) =>
 		getDefaultMiddleware().concat(wpApiSlice.middleware),

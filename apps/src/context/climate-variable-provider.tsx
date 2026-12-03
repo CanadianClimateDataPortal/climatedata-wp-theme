@@ -46,6 +46,7 @@ import {
 import { DEFAULT_COLOUR_SCHEMES } from '@/lib/constants';
 import SectionContext from '@/context/section-provider';
 import ReturnPeriodClimateVariable from '@/lib/return-period-climate-variable';
+import { fromObjToUrlSearhParams } from '@/lib/url-params/climate-variable-map';
 
 export type ClimateVariableContextType = {
 	climateVariable: ClimateVariableInterface | null;
@@ -136,6 +137,9 @@ export const ClimateVariableProvider: React.FC<{
 		(state) => state.climateVariable
 	);
 
+
+	console.log('RBx 1\tClimateVariableProvider useAppSelector state.climateVariable', structuredClone( climateVariableData ));
+
 	/**
 	 * Returns an instance of a climate variable class, derived from the provided climate variable data.
 	 * @see {@link createClimateVariable}
@@ -147,6 +151,10 @@ export const ClimateVariableProvider: React.FC<{
 				: null,
 		[climateVariableData]
 	);
+
+	console.log('RBx 2a\tClimateVariableProvider useMemo climateVariableData', climateVariable );
+	const paramsExample = fromObjToUrlSearhParams(climateVariable);
+	console.log('RBx 2b\tClimateVariableProvider useMemo climateVariableData fromObjToUrlSearhParams',  paramsExample);
 
 	/**
 	 * A callback function to select and dispatch a climate variable
@@ -412,6 +420,8 @@ export const ClimateVariableProvider: React.FC<{
 						newData.colourType = colourType;
 					}
 				}
+
+				console.log('RBx 3\tClimateVariableProvider selectClimateVariable = useCallback(...)', structuredClone( newData ));
 
 				dispatch(setClimateVariable(newData));
 			} else {

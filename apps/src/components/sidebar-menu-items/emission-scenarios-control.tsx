@@ -30,6 +30,9 @@ const EmissionScenariosControl: React.FC = () => {
 	const { climateVariable, setScenario, setScenarioCompare, setScenarioCompareTo } = useClimateVariable();
 	const dispatch = useAppDispatch();
 
+	const scen = 'ssp370';
+	// const { scen, var, th, dataset, ver, } = useFigureOutWhatUserHasSelected()
+
 	const scenarioOptions = appConfig.scenarios.filter((scenario) =>
 		climateVariable?.getScenarios()?.includes(scenario.value)
 	);
@@ -57,7 +60,8 @@ const EmissionScenariosControl: React.FC = () => {
 					options={scenarioOptions.filter(
 						(option) => option.value !== climateVariable?.getScenarioCompareTo()
 					) ?? []}
-					value={climateVariable?.getScenario() ?? undefined}
+					defaultValue={climateVariable?.getScenario() ?? undefined}
+					value={scen}
 					onChange={setScenario}
 				/>
 

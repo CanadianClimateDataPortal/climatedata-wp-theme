@@ -46,7 +46,7 @@ import {
 import { DEFAULT_COLOUR_SCHEMES } from '@/lib/constants';
 import SectionContext from '@/context/section-provider';
 import ReturnPeriodClimateVariable from '@/lib/return-period-climate-variable';
-import { fromObjToUrlSearhParams } from '@/lib/url-params/climate-variable-map';
+import { ClimateDataDataSelectorUrlSearchParams } from '@/lib/clim1508';
 
 export type ClimateVariableContextType = {
 	climateVariable: ClimateVariableInterface | null;
@@ -137,6 +137,15 @@ export const ClimateVariableProvider: React.FC<{
 		(state) => state.climateVariable
 	);
 
+	/*
+
+Temporary commit to do introspection:
+
+From URLs:
+- [`?var=allowance&th=allowance`](https://dev-en.climatedata.ca/maps/?var=allowance&th=allowance&scen=ssp245&ver=cmip6&dataset=219&dataOpacity=43&lat=53.95952&lng=-129.63627&zoom=11)
+- [`?var=wet_days&dataset=216`  ](https://dev-en.climatedata.ca/maps/?var=wet_days&dataset=216&lat=45.93348&lng=-71.29921&zoom=10)
+
+	*/
 
 	console.log('RBx 1\tClimateVariableProvider useAppSelector state.climateVariable', structuredClone( climateVariableData ));
 
@@ -153,8 +162,194 @@ export const ClimateVariableProvider: React.FC<{
 	);
 
 	console.log('RBx 2a\tClimateVariableProvider useMemo climateVariableData', climateVariable );
-	const paramsExample = fromObjToUrlSearhParams(climateVariable);
-	console.log('RBx 2b\tClimateVariableProvider useMemo climateVariableData fromObjToUrlSearhParams',  paramsExample);
+	/*
+
+`climateVariable` looks like:
+
+**`?var=allowance&th=allowance`**:
+```json
+{
+	"_config": {
+		"id": "allowance",
+		"class": "AllowanceClimateVariable",
+		"threshold": "allowance",
+		"hasDelta": false,
+		"enableColourOptions": false,
+		"versions": [
+			"cmip6"
+		],
+		"interactiveRegionConfig": {
+			"gridded_data": "always"
+		},
+		"legendConfigs": {
+			"absolute": {
+				"addTopPadding": true
+			}
+		},
+		"frequencyConfig": {
+			"ann": "always"
+		},
+		"dateRange": [
+			"2040",
+			"2040"
+		],
+		"isTimePeriodARange": false,
+		"averagingOptions": [
+			"allYears"
+		],
+		"dateRangeConfig": {
+			"min": "2020",
+			"max": "2100",
+			"interval": 10
+		},
+		"unit": "cm",
+		"gridType": "allowancegrid",
+		"downloadType": "precalculated",
+		"datasetType": "projection",
+		"postId": 19287,
+		"title": "Vertical Allowance",
+		"version": "cmip6",
+		"scenario": "ssp245"
+	}
+}
+```
+
+
+**`?var=wet_days&dataset=216`**:
+```json
+{
+	"_config": {
+		"id": "wet_days",
+		"finch": "wetdays",
+		"class": "RasterAnalyzeClimateVariable",
+		"legendConfigs": {
+			"absolute": {
+				"addTopPadding": true
+			},
+			"delta": {
+				"hideTopLabel": true,
+				"decimals": 1
+			}
+		},
+		"analysisFields": [
+			{
+				"key": "thresh",
+				"type": "input",
+				"label": "Number of Wet Days (mm/day)",
+				"description": "Set the precipitation value that defines a wet day.",
+				"help": "Only days with daily precipitation greater than or equal to this value will be included.",
+				"comparison": ">",
+				"unit": "mm/day",
+				"attributes": {
+					"type": "number",
+					"placeholder": "0"
+				}
+			}
+		],
+		"thresholds": [
+			{
+				"value": "r1mm",
+				"label": ">= 1 mm"
+			},
+			{
+				"value": "r10mm",
+				"label": ">= 10 mm"
+			},
+			{
+				"value": "r20mm",
+				"label": ">= 20 mm"
+			}
+		],
+		"frequencyConfig": {
+			"ann": "always",
+			"months": "always",
+			"seasons": "always",
+			"annual_jul_jun": "download"
+		},
+		"averagingOptions": [
+			"allYears",
+			"30years"
+		],
+		"unit": "days",
+		"preCalculatedCanDCSConfig": {
+			"r1mm": [
+				"ys",
+				"ms",
+				"qsdec"
+			],
+			"r10mm": [
+				"ys",
+				"ms",
+				"qsdec"
+			],
+			"r20mm": [
+				"ys",
+				"ms",
+				"qsdec"
+			]
+		},
+		"ahccdDownloadRequiredVariables": [
+			"pr"
+		],
+		"stationTypeFilter": [
+			"P"
+		],
+		"datasetType": "projection",
+		"postId": 11677,
+		"title": "Wet Days"
+	}
+}
+```
+	*/
+
+	const paramsExample = climateVariable
+		? ClimateDataDataSelectorUrlSearchParams.fromClimateVariable(climateVariable)
+		: null;
+
+	console.log('RBx 2b\tClimateVariableProvider useMemo climateVariableData ClimateDataDataSelectorUrlSearchParams', paramsExample);
+	/*
+
+RBx 2b `paramsExample` looks like:
+
+**`?var=allowance&th=allowance`**: `"var=wet_days&th=r1mm&scen=ssp245&dateRange=2040%2C2070&fcastType=expected&fcastDisp=forecast&region=gridded_data&ver=cmip6"`
+
+```json
+new Map([
+	[
+		"var",
+		"wet_days"
+	],
+	[
+		"th",
+		"r1mm"
+	],
+	[
+		"scen",
+		"ssp245"
+	],
+	[
+		"dateRange",
+		"2040,2070"
+	],
+	[
+		"fcastType",
+		"expected"
+	],
+	[
+		"fcastDisp",
+		"forecast"
+	],
+	[
+		"region",
+		"gridded_data"
+	],
+	[
+		"ver",
+		"cmip6"
+	]
+])
+```
+	*/
 
 	/**
 	 * A callback function to select and dispatch a climate variable
@@ -422,7 +617,108 @@ export const ClimateVariableProvider: React.FC<{
 				}
 
 				console.log('RBx 3\tClimateVariableProvider selectClimateVariable = useCallback(...)', structuredClone( newData ));
+/*
 
+RBx 3 `paramsExample` looks like:
+
+**`?var=allowance&th=allowance`**:
+
+(This happens not very often)
+
+```json
+{
+  "id": "days_humidex_above_threshold",
+  "class": "RasterAnalyzeClimateVariable",
+  "finch": "hxmax_days_above",
+  "versions": [
+    "cmip6"
+  ],
+  "gridType": "era5landgrid",
+  "scenarios": {
+    "cmip6": [
+      "ssp126",
+      "ssp245",
+      "ssp585"
+    ]
+  },
+  "legendConfigs": {
+    "absolute": {
+      "addTopPadding": true
+    },
+    "delta": {
+      "hideTopLabel": true
+    }
+  },
+  "thresholds": [
+    {
+      "value": "HXmax30",
+      "label": "> 30"
+    },
+    {
+      "value": "HXmax35",
+      "label": "> 35"
+    },
+    {
+      "value": "HXmax40",
+      "label": "> 40"
+    }
+  ],
+  "averagingOptions": [
+    "allYears",
+    "30years"
+  ],
+  "analysisFields": [
+    {
+      "key": "threshold",
+      "type": "input",
+      "label": "Daily Maximum Humidex Threshold (HXMax)",
+      "description": "Set the daily maximum Humidex (HXMax) value that must be exceeded for a day to be included in the analysis.",
+      "help": "Only days where the daily maximum Humidex (HXMax) exceeds this threshold will be counted.",
+      "comparison": ">",
+      "attributes": {
+        "type": "number",
+        "placeholder": "0"
+      }
+    }
+  ],
+  "frequencyConfig": {
+    "ann": "always",
+    "annual_jul_jun": "download",
+    "allMonths": "download",
+    "months": "always",
+    "seasons": "download"
+  },
+  "unit": "days",
+  "preCalculatedCanDCSConfig": {
+    "HXmax30": [
+      "ys",
+      "ms",
+      "qsdec"
+    ],
+    "HXmax35": [
+      "ys",
+      "ms",
+      "qsdec"
+    ],
+    "HXmax40": [
+      "ys",
+      "ms",
+      "qsdec"
+    ]
+  },
+  "interactiveRegionConfig": {
+    "gridded_data": "always",
+    "census": "always",
+    "health": "always",
+    "watershed": "always",
+    "user": "none"
+  },
+  "postId": 10811,
+  "title": "Days with Humidex above threshold",
+  "datasetType": "projection"
+}
+```
+*/
 				dispatch(setClimateVariable(newData));
 			} else {
 				throw new Error(`No matching variable found for id: ${variable.id}`);

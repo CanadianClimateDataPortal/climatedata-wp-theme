@@ -16,7 +16,7 @@ import Dropdown from '@/components/ui/dropdown';
 import { useAppDispatch } from '@/app/hooks';
 import { clearTransformedLegendEntry } from '@/features/map/map-slice';
 
-import { fromObjToUrlSearhParams } from '@/lib/url-params/climate-variable-map';
+import { ClimateDataDataSelectorUrlSearchParams } from '@/lib/clim1508';
 
 // other
 import appConfig from "@/config/app.config";
@@ -33,10 +33,35 @@ const EmissionScenariosControl: React.FC = () => {
 	const dispatch = useAppDispatch();
 
 
-	const { } = fromObjToUrlSearhParams(climateVariable ?? {});
+	const paramsExample = climateVariable
+		? ClimateDataDataSelectorUrlSearchParams.fromClimateVariable(climateVariable)
+		: null;
 
 	const scen = 'ssp370';
 	// const { scen, var, th, dataset, ver, } = useFigureOutWhatUserHasSelected()
+
+	console.log('RBx 4\tEmissionScenariosControl climateVariable → URL params', paramsExample?.toObject());
+	/*
+RBx 4 `paramsExample.toObject()` looks like:
+
+**`?var=allowance&th=allowance`**:
+
+```json
+{
+  "id": "wet_days",
+  "threshold": "r1mm",
+  "scenario": "ssp245",
+  "dateRange": [
+    "2040",
+    "2070"
+  ],
+  "forecastType": "expected",
+  "forecastDisplay": "forecast",
+  "interactiveRegion": "gridded_data",
+  "version": "cmip6"
+}
+```
+	*/
 
 	const scenarioOptions = appConfig.scenarios.filter((scenario) =>
 		climateVariable?.getScenarios()?.includes(scenario.value)

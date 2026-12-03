@@ -16,6 +16,8 @@ import Dropdown from '@/components/ui/dropdown';
 import { useAppDispatch } from '@/app/hooks';
 import { clearTransformedLegendEntry } from '@/features/map/map-slice';
 
+import { fromObjToUrlSearhParams } from '@/lib/url-params/climate-variable-map';
+
 // other
 import appConfig from "@/config/app.config";
 
@@ -29,6 +31,9 @@ const EmissionScenariosTooltip = () => (
 const EmissionScenariosControl: React.FC = () => {
 	const { climateVariable, setScenario, setScenarioCompare, setScenarioCompareTo } = useClimateVariable();
 	const dispatch = useAppDispatch();
+
+
+	const { } = fromObjToUrlSearhParams(climateVariable ?? {});
 
 	const scen = 'ssp370';
 	// const { scen, var, th, dataset, ver, } = useFigureOutWhatUserHasSelected()

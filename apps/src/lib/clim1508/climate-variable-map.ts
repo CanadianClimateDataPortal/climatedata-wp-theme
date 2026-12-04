@@ -345,6 +345,8 @@ export type UserInterfaceVisibleGlobal = {
 	[URL_PARAMS.VERSION]: UserSelectedValue;
 	[URL_PARAMS.THRESHOLD]: UserSelectedValue;
 	[URL_PARAMS.SCENARIO]: UserSelectedValue;
+	[URL_PARAMS.DO_COMPARE]: UserSelectedValue;
+	[URL_PARAMS.COMPARE_TO]: UserSelectedValue;
 	[URL_PARAMS.DATE_RANGE]: UserSelectedValue;
 	[URL_PARAMS.FORECAST_TYPE]: UserSelectedValue;
 	[URL_PARAMS.FORECAST_DISPLAY]: UserSelectedValue;

@@ -66,6 +66,8 @@ export const whatIsCurrentlySelectedByUser: UserInterfaceSelectionState = {
 		ver: null,							// Missing in URL; app-sidebar will show default. In this case 'cmip6',
 		th: null,								// Missing in URL; app-sidebar will show default. In this case 'r1mm'
 		scen: null,							// Missing in URL; app-sidebar will show default. In this case 'ssp245'
+		cmp: null,							// '1' when comparing; null when not. The trio constraint lives in the validation functions: cmp=1 requires a selected scen and a cmpTo
+		cmpTo: null,						// Only meaningful together with cmp=1
 		dateRange: null,				// Missing in URL; app-sidebar will show default. In this case '2040-2070'
 		fcastType: null,				// Not applicable for this dataset&var; the selector's applicability function says so — stored `null`, the sidebar hides it
 		fcastDisp: null,				// Not applicable for this dataset&var; same as above
@@ -90,6 +92,8 @@ const initialState: UserInterfaceSelectionState = {
 		ver: null,
 		th: null,
 		scen: null,
+		cmp: null,
+		cmpTo: null,
 		dateRange: null,
 		fcastType: null,
 		fcastDisp: null,

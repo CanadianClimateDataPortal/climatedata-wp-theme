@@ -1,33 +1,42 @@
 
 /**
- * **whatIsCurrentlySelectedByUser** -- The state of what's selected by the user and what we can control on the screen. The whole point of CLIM-1508.
- * **The state here is example of what it should be for the URL, not a representation of the state inside the `climateVariable` object.**
+ * **whatIsCurrentlySelectedByUser** -- the state of what the user has
+ * selected and what the app can control on screen. This is the core of the
+ * CLIM-1508 work.
+ *
+ * This state is an example of what the URL state should be; it is not a
+ * representation of the state inside the `climateVariable` object.
+ *
+ * The file name predates the values-only decision: "applicable" is never
+ * stored here. The slice name — `whatIsCurrentlySelectedByUser` — is the
+ * operative one; both names will change before this graduates.
  */
 
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 
-import {
-	setDataset,
-	// setVariable,
-	// setThresholdValue,
-	// setInteractiveRegion,
-	// setMapCoordinates,
-} from './map/map-slice'
+// `setDataset` is the map slice's action creator. This file reacts to the
+// action it dispatches; it never dispatches the map slice's actions itself.
+
+import { setDataset } from './map/map-slice';
 
 import {
 	type UserInterfaceVisibleMap,
 	type UserInterfaceVisibleGlobal,
-	type UserInterfacePossibleState,
+	type UserSelectedValue,
 } from '@/lib/clim1508'
 
 /**
  * What is currently applicable and selected.
  *
- * IDEA, not explored yet {@link UserInterfacePossibleState}:
- * 	A way to distinct between absent and not set. Instead of of a symbol or a string,
- * we could use `undefined` as to signal the field is not
- * visible, and `null` when it is visible
- * but not selected and therefore should show the default.That might not work well for React though
+ * This slice stores values only: a selected field is a string, a field the
+ * user has not picked is `null` and the resolved default shows. Whether a
+ * field applies at all is not stored here — it is a property of the
+ * variable's configuration, so it is computed as a pure function outside
+ * Redux, kept with the other field rules so they can grow and get their
+ * own tests. When a component needs the not-applicable / defaulted /
+ * selected distinction, a pure selector exposes it as an explicit union
+ * computed from the stored value plus that applicability function —
+ * memoization sees fresh objects only when its inputs changed.
  */
 interface UserInterfaceSelectionState {
 	/**
@@ -36,18 +45,17 @@ interface UserInterfaceSelectionState {
 	global: UserInterfaceVisibleGlobal;
 	// Area of focus too
 	map: UserInterfaceVisibleMap;
-	download: Record<string, UserInterfacePossibleState>
+	download: Record<string, UserSelectedValue>
 }
 
 /**
  * Example of a state.
  *
- * This design needs refinement but we have to facilitate
- * This is to represent the current live state of the app, not to
- * keep all possible state. Only what is currently applicable.
- * Since we cannot be both on the download app AND on the full map
- * (there is a map in download, that's where we can select which section)
- * or to upload our own shapefile and select it.
+ * The design still needs refinement. This state represents the app's
+ * current live state, not every possible state: only what is currently
+ * applicable. The download app and the full map are never active at the
+ * same time (the download app contains a map, and that map is where a
+ * region is selected, including an uploaded shapefile).
  *
  * Continuing here with example of: **`?var=wet_days&dataset=216`**  <https://dev-en.climatedata.ca/maps/?var=wet_days&dataset=216&lat=45.93348&lng=-71.29921&zoom=10>
  */
@@ -59,8 +67,8 @@ export const whatIsCurrentlySelectedByUser: UserInterfaceSelectionState = {
 		th: null,								// Missing in URL; app-sidebar will show default. In this case 'r1mm'
 		scen: null,							// Missing in URL; app-sidebar will show default. In this case 'ssp245'
 		dateRange: null,				// Missing in URL; app-sidebar will show default. In this case '2040-2070'
-		fcastType: undefined,		// app-sidebar does not show because it is not applicable for this dataset&var
-		fcastDisp: undefined,		// app-sidebar does not show because it is not applicable for this dataset&var
+		fcastType: null,				// Not applicable for this dataset&var; the selector's applicability function says so — stored `null`, the sidebar hides it
+		fcastDisp: null,				// Not applicable for this dataset&var; same as above
 		freq: null,							// Missing in URL; app-sidebar will show default. In this case 'ann'
 	},
 	map: {
@@ -97,23 +105,191 @@ const initialState: UserInterfaceSelectionState = {
 	}
 }
 
+/**
+ * The slice keeps no reducers of its own. How a field's value enters this
+ * state is the open binding question, not a decision; the requirement and
+ * the smallest footprint of change will decide. Candidate mechanisms:
+ *
+ * - Early in load: read the URL, parse it through the `clim1508`
+ *   vocabulary, and the state knows what is selected — no listener at all.
+ * - A silent listener: `extraReducers`, Redux's same-action listener —
+ *   when another slice dispatches an action, this slice updates its own
+ *   state in reaction. The dispatched action is the event; the caller
+ *   never needs to know this slice exists.
+ * - Both, one per field, as the footprints suggest.
+ *
+ * Whatever binds, it must tell a user pick apart from a system resolution:
+ * they go to different layers (see the two-layer note below). The
+ * remaining map-slice setters (`setVariable`, `setThresholdValue`,
+ * `setInteractiveRegion`, `setMapCoordinates`, ...) get the same treatment
+ * as their fields join this state.
+ */
 const slice = createSlice({
 	name: 'what-is-currently-applicable-requested-by-user',
 	initialState,
-	reducers: {
-		// Most likely NOT the way to do!! We'll see. GOSH I MISS VUEX. Heck. Even Angular RxJS' is nicer than this!
-		setDataset(
-			_state,
-			action: PayloadAction<unknown | null>,
-		) {
-			setDataset(action.payload)
-		},
-		// setVariable,
-		// setInteractiveRegion,
-		// setMapCoordinates,
-		// setReleaseDate,
-		// setThresholdValue,
+	reducers: {},
+	extraReducers: (builder) => {
+		// Illustration of the silent-listener mechanism, one case, kept
+		// minimal. It does not yet tell a user pick apart from a system
+		// resolution — that distinction belongs to the open binding
+		// question above, not to this case.
+		builder.addCase(setDataset, (state, action) => {
+			// `var` and `dataset` are the special cases: never "unselected"
+			// in a valid view. A null dataset is the bootstrap state, before
+			// the first dataset/variable redirect resolves.
+			state.global.dataset =
+				action.payload === null ? '' : String(action.payload.term_id);
+		});
 	},
 });
 
 export default slice.reducer;
+
+/**
+ * Two layers, and the slice name names the first one exactly:
+ *
+ * 1. **What the user explicitly selected** — this state, in its intended
+ *    shape. Sparse: a field the user picked is present with its value; a
+ *    field they have not picked is absent, never `null`. `var`/`dataset`
+ *    enter here only when the user picks them. No fallback lives here,
+ *    ever.
+ * 2. **What is currently resolved** — the effective state: resolved
+ *    defaults plus the explicit picks on top. This is what the sidebar
+ *    shows as current values, and what the URL projects — through the
+ *    writer of record's per-field inclusion rules
+ *    (`addClimateVariableParamsToUrl`: `var` is always written, other
+ *    fields have their own gates, some write only when they differ from
+ *    the default). Whether this layer is stored or derived by a pure
+ *    `resolveSelection(variable, selected)` is part of the open
+ *    architecture question — the defaults already live in the variable's
+ *    configuration.
+ *
+ * The example state above predates this split: it still shows `null`s with
+ * default semantics. When the two-layer model lands, those `null`s move to
+ * layer 2 or to absence.
+ */
+
+/**
+ * Open idea, the other half of the loop: URL sync, not implemented here.
+ *
+ * Store → URL is a side effect, so it belongs in a listener middleware, not
+ * a reducer. Sketch of the shape:
+ *
+ * ```ts
+ * const listenerMiddleware = createListenerMiddleware();
+ * listenerMiddleware.startListening({
+ * 	// run the effect only when the selection slice changed; reducers
+ * 	// produce a new object on change, so identity compare works
+ * 	predicate: (_action, currentState, previousState) =>
+ * 		currentState.whatIsCurrentlySelectedByUser !==
+ * 		previousState.whatIsCurrentlySelectedByUser,
+ * 	effect: (_action, api) => {
+ * 		const query = serializeSelection(api.getState().whatIsCurrentlySelectedByUser);
+ * 		window.history.replaceState(null, '', `?${query}`);
+ * 	},
+ * });
+ * // and register it, alongside the other middleware:
+ * // configureStore({ reducer, middleware: (gdm) => gdm().prepend(listenerMiddleware.middleware) })
+ * ```
+ *
+ * `history.replaceState` does not fire `popstate`, so this loop cannot feed
+ * back into itself. The other direction is the browser's native event:
+ *
+ * ```ts
+ * window.addEventListener('popstate', () => {
+ * 	store.dispatch(hydrateFromUrl(new URL(window.location.href)));
+ * });
+ * ```
+ *
+ * `hydrateFromUrl` parses the query through the `clim1508` vocabulary and
+ * dispatches the plain action that fills this state. The store is the
+ * source of truth in that sketch; the URL is its projection — open
+ * question: whether the store or the URL is authoritative.
+ *
+ * On the write side, `serializeSelection` composes the Map writer's rules:
+ * `addClimateVariableParamsToUrl` (`../url-params/build-map-url-params.ts`)
+ * owns the per-field write rules (default comparison, gating, write
+ * order), so the vocabulary and the writer cannot drift apart.
+ *
+ * React consumes this state through `useSelector`. The simple case is a
+ * primitive — e.g. the derived canonical string — which compares by value.
+ * An object selector is also valid when it preserves identity between
+ * unchanged states, or when given an equality function. `key` is not change
+ * detection: it is reconciliation, and a changing key remounts.
+ */
+
+/**
+ * Three concerns stay separate, and the scaffolding keeps them separate:
+ *
+ * 1. What is stored here: what is actively selected — values only.
+ * 2. Validation relationships between fields: pure functions outside
+ *    Redux, reading the stored values. Example — the scenario trio:
+ *    `cmp=1` requires a selected `scen` and a `cmpTo`, so a URL carries
+ *    them either as the full trio (`scen=…&cmp=1&cmpTo=…`), a lone
+ *    `scen=…`, or none. Same family: `getValidScenarioForVersion`,
+ *    threshold validity.
+ * 3. Visibility: whether a field is shown is a property of the variable's
+ *    configuration, computed by the applicability function — never stored,
+ *    never inferred from what is stored.
+ *
+ * The bootstrap resolution of `var`/`dataset` (no dataset in the URL →
+ * resolve the first dataset and variable → redirect) is already handled
+ * elsewhere, tangled with the existing code; moving it is not this work's
+ * target. The design requirement on this slice is only that the store
+ * preserves what is actively selected and that validators and the
+ * applicability function can read it.
+ */
+
+/**
+ * The view model components consume, sketched as types only (not
+ * implemented here): the not-applicable / defaulted / selected triad, as an
+ * explicit union computed by a pure selector — never stored, never an
+ * `undefined`-carrying state type.
+ *
+ * ```ts
+ * export type FieldView =
+ * 	| { view: 'not-applicable' }   // applicability function says no
+ * 	| { view: 'defaulted' }        // applicable, no selection: resolved default shows
+ * 	| { view: 'selected'; value: string };
+ *
+ * // The one place a field's applicability is decided — the CLIM-1508
+ * // centralization — as a pure function outside Redux, with its own tests.
+ * export const applicableFields = (variable: ClimateVariableInterface): … => { … };
+ *
+ * // Memoized so the returned object keeps its identity until its inputs
+ * // change; the component consuming it does not re-render gratuitously.
+ * // The stored `null` is meaningful ("defaulted"), so the value selector
+ * // is passed explicitly per field — never `??`-collapsed across the
+ * // global and map groups.
+ * export const makeSelectFieldView = (
+ * 	selectValue: (state: RootState) => UserSelectedValue,
+ * 	selectApplicable: (state: RootState) => boolean,
+ * ) =>
+ * 	createSelector(
+ * 		selectValue,
+ * 		selectApplicable,
+ * 		(selection, applicable): FieldView =>
+ * 			!applicable ? { view: 'not-applicable' }
+ * 			: selection === null ? { view: 'defaulted' }
+ * 			: { view: 'selected', value: selection },
+ * 	);
+ * ```
+ */
+
+/**
+ * The extraction contract for this slice, so it can move out of the bigger
+ * store later with no rework:
+ *
+ * **Reducers may only react to actions; they never read another slice's
+ * state. Selectors may compose across the root state.**
+ *
+ * The `extraReducers` case above already obeys it: the dependency is on an
+ * action creator — a stable, serializable contract — not on the map
+ * slice's shape. When this slice moves out, the action creators it
+ * listens to get re-exported from wherever they live. Within the same
+ * store, that is the whole change; if the slice later runs in its own
+ * store or package, the actions it listens to need forwarding or a shared
+ * action contract. Selectors that need the variable configuration
+ * (`selectApplicability`) are pure functions of root state and travel
+ * with whatever owns them.
+ */

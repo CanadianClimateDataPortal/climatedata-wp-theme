@@ -16,28 +16,37 @@ can disagree, and adding a variable or a dataset touches several files.
 ## What this folder is
 
 - `climate-variable-map.ts` — the vocabulary itself:
-  - `URL_PARAM_DESCRIPTORS`: one entry per tracked URL parameter, naming the
-    `ClimateVariableConfigInterface` property that carries the value and the
-    `ClimateVariableInterface` getter that reads it. Adding a tracked
-    parameter whose value encodes as a plain string means one entry here;
-    a field needing a non-generic encoding (today: `dateRange` joins years
-    with commas, `scenarioCompare` writes `cmp=1` only when true) also needs
-    its case handled in the value encoders of that file.
-    `region` is tracked provisionally: its grouping — shared "what data"
-    field or app-specific "how" — is an open classification question of
-    CLIM-1508.
-  - `ClimateDataDataSelectorUrlSearchParams`: a transfer object that moves a
-    selection between the three representations of the same thing — the
-    config object shape (`ClimateVariableInterface.toObject()`), the live
-    variable's getters, and the URL query string
-    (`fromConfig` / `fromClimateVariable` / `fromUrl` in,
-    `toUrlSearchParams` / `toObject` / `toParamObject` out).
+  - `URL_PARAM_DESCRIPTORS`: the table of URL parameters this vocabulary
+    knows, naming for each the `ClimateVariableConfigInterface` property
+    that carries the value and the `ClimateVariableInterface` getter that
+    reads it. Parameters the vocabulary knows but does not carry (`lat`,
+    `lng`, `zoom` — their values live with the map view) carry `null`
+    fields: they are skipped where a
+    config/getter counterpart is needed, and retained raw on a URL
+    round-trip. Adding a tracked parameter whose value encodes as a plain
+    string means one entry here; a field needing a non-generic encoding
+    (today: `dateRange` joins years with commas, `scenarioCompare` writes
+    `cmp=1` only when true) also needs its case handled in the value
+    encoders of that file.
+    `region` is tracked provisionally: whether it is a shared "what data"
+    field or an app-specific "how" field is an open classification question
+    of CLIM-1508.
+  - `ClimateDataDataSelectorUrlSearchParams`: a transfer object over
+    `URLSearchParams` that moves one selection between the three
+    representations of the same thing — the config object shape
+    (`ClimateVariableInterface.toObject()`), the live variable's getters,
+    and the URL query string (`fromConfig` / `fromClimateVariable` /
+    `fromUrl` in, `toUrlSearchParams` / `toObject` / `toParamObject` out).
+    `URL` and `URLSearchParams` own the serialization, so outputs are
+    deterministic and consumers compare the derived strings by value.
 
 ## What it deliberately does not own
 
 - The per-app URL writers and their Map-view fields (`lat`, `lng`, `zoom`,
-  `dataOpacity`, ...). `dataset` is a shared "what data" field that currently
-  still lives with the writers; moving it here is planned.
+  `dataOpacity`, ...). `dataset` **will be stored** — the selection state
+  stores it (it is the group the variable belongs to, not a property of the
+  variable, so it has no `ClimateVariableInterface` counterpart); until the
+  URL sync is wired, its write side stays composed with the per-app writers.
 - Inclusion rules (default comparison, variable-support gating, S2D
   unpicked-range suppression): the transfer object carries the whole
   selection; the caller decides what belongs in a URL.
@@ -47,23 +56,42 @@ can disagree, and adding a variable or a dataset touches several files.
 
 ## Value encodings
 
-Matching `build-map-url-params.ts` so both produce compatible URLs:
+Matching `build-map-url-params.ts` so both produce compatible URLs.
+`addClimateVariableParamsToUrl` in that file is the right shape for this
+work and stays the writer of record — it takes the `URLSearchParams` to
+fill, the selected config and the default config, and owns the per-field
+write rules; the URL-sync work composes it rather than replacing it:
 
 - `dateRange` joins its years with `,` (e.g. `1990,2020`)
 - `scenarioCompare` writes `cmp=1` only when true, nothing when false
 - every other tracked value is written as its `String()` form
 - `null`/`undefined` values are omitted, never written as empty strings
 
-Parameter write order follows the Map writer's, for readable, diffable URLs.
+Parameter write order is the descriptor table's entry order, for readable, diffable URLs.
 
 ## Status
 
-Experiment on branch `CLIM-1508_Map-Selection-Store.RENOIRS`. Planned next:
-`fromClimateVariable` reduces to `fromConfig(variable.toObject())`; an
-optional `defaultConfigKey` per descriptor entry for the writer's default
-comparison; the store's URL sync reads and writes through this vocabulary;
-Download adopts it step by step (today its URL carries only `dataset` and
-`var`).
+Sketch on branch `CLIM-1508_Map-Selection-Store.RENOIRS`; the direction is
+not final. Planned next: `fromClimateVariable` reduces to
+`fromConfig(variable.toObject())`; an optional `defaultConfigKey` per
+descriptor entry for the writer's default comparison; the store's URL sync
+reads and writes through this vocabulary; Download adopts it step by step
+(today its URL carries only `dataset` and `var`).
+
+## Sketches elsewhere in this branch
+
+The idea files of this work, kept few and small so they stand out from the
+rest of the code. Each sketch lives with the code it sketches and moves to
+its real home when its idea graduates; the line here is deleted then.
+
+- `../../features/what-is-currently-applicable-requested-by-user.ts` — the
+  selection state: what the user has selected and what is applicable
+  (triad: not applicable / defaulted / selected), updated
+  silently by reacting to the same dispatched actions (`extraReducers`),
+  with the URL-sync half sketched in comments (listener middleware out,
+  `popstate` in).
+- `../../app/store.ts` — where that state would live: registered as
+  `whatIsCurrentlySelectedByUser`.
 
 ## Tests and checks
 

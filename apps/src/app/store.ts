@@ -30,6 +30,8 @@ import { wpApiSlice } from '@/services/wp-node';
  * - `urlSync`: Keeps the Map app's URL in sync with the store.
  * - `downloadUrlSync`: Keeps the Download app's URL in sync with the store.
  * - `s2d`: Handles the state of the seasonal-to-decadal (S2D) data releases.
+ * - `whatIsCurrentlySelectedByUser`: Sketch of what the user has selected,
+ *   shaped for the URL (see `@/lib/clim1508`).
  * - `wpApiSlice.reducerPath`: Handles state related to Wordpress API interactions using the `wpApiSlice` reducer.
  *
  * Middleware:

@@ -1,16 +1,18 @@
 /**
- * The URL vocabulary of the climate variable selection (CLIM-1508 charter).
+ * The URL vocabulary of the climate variable selection (CLIM-1508).
  *
- * One table maps each URL parameter that names "what data" a view shows —
- * `var`, `ver`, `th`, `scen`, `cmp`, `cmpTo`, `freq`, `dateRange`,
- * `fcastType`, `fcastDisp`, plus `region`, tracked provisionally pending the
- * open classification question (see the charter, section 2.1) — to the
- * `ClimateVariableConfigInterface` property that carries it and the
- * `ClimateVariableInterface` getter that reads it. `dataset` is also a
- * shared "what data" field and stays to be moved in: today only the per-app
- * writers carry it. The transfer object
- * {@link ClimateDataDataSelectorUrlSearchParams} then moves a selection
- * between the three representations of the same thing:
+ * One table, {@link URL_PARAM_DESCRIPTORS}, maps each URL parameter that
+ * names "what data" a view shows — `var`, `ver`, `th`, `scen`, `cmp`,
+ * `cmpTo`, `freq`, `dateRange`, `fcastType`, `fcastDisp`, plus `region`,
+ * tracked provisionally pending the open classification question (see this
+ * folder's `README.md`) — to the `ClimateVariableConfigInterface` property
+ * that carries it and the `ClimateVariableInterface` getter that reads it.
+ * `dataset` is also a shared "what data" field and stays to be moved in:
+ * today only the per-app writers carry it.
+ *
+ * {@link ClimateDataDataSelectorUrlSearchParams} is a transfer object over
+ * `URLSearchParams`. It moves one selection between the three
+ * representations of the same thing:
  *
  * 1. config shape (`ClimateVariableConfigInterface`) — the canonical
  *    representation for this module's transfers, obtained via
@@ -19,13 +21,19 @@
  * 2. the live variable's getters — what the sidebar components read;
  * 3. the URL query string — what the user bookmarks and shares.
  *
+ * The platform primitives do the serialization: `URL` and `URLSearchParams`
+ * own how a query string is written, so outputs are deterministic, and
+ * consumers compare the derived strings by value (React-friendly: no object
+ * identity to track).
+ *
  * Adding a tracked parameter whose value encodes as a plain string means
  * one entry in {@link URL_PARAM_DESCRIPTORS}; a non-generic encoding (today:
  * `dateRange`, `scenarioCompare`) also needs its case in the value encoders
- * below. This folder's `README.md` holds the module charter: the problem,
- * the ownership boundaries, and the adoption plan.
+ * below. This folder's `README.md` describes the problem, the ownership
+ * boundaries, and the current status.
  *
- * Encodings (matching `build-map-url-params.ts`):
+ * Encodings (matching `build-map-url-params.ts`; parameter write order is
+ * the descriptor table's entry order, for readable, diffable URLs):
  * - `dateRange` joins its years with `,` (e.g. `1990,2020`)
  * - `scenarioCompare` writes `cmp=1` only when true, nothing when false
  * - every other tracked value is written as its `String()` form
@@ -42,11 +50,17 @@
  *   the variable classes
  * - heavy state (selected areas/points) — stays out of the URL by design
  *
- * Status: experiment on branch `CLIM-1508_Map-Selection-Store.RENOIRS`.
- * Planned next: `fromClimateVariable` reduces to `fromConfig(variable.toObject())`;
- * optional `defaultConfigKey` per descriptor entry for the writer's default
- * comparison. Parameter write order follows the Map writer's, for readable,
- * diffable URLs.
+ * The Map's existing writer `addClimateVariableParamsToUrl`
+ * (`../url-params/build-map-url-params.ts`) is the right shape for this
+ * work and stays the writer of record: it takes the `URLSearchParams` to
+ * fill, the selected config, and the default config, and owns the per-field
+ * write rules (default comparison, variable-support gating, S2D
+ * unpicked-range suppression, `cmp=1`-only-when-true). This module mirrors
+ * its encodings; the URL-sync work (see the selection-state sketch)
+ * composes it rather than replacing it.
+ *
+ * Status: sketch on branch `CLIM-1508_Map-Selection-Store.RENOIRS`; the
+ * direction is not final.
  */
 
 import {
@@ -165,7 +179,8 @@ export interface ClimateVariableConfigInterface$
 /**
  * This typing is intended to illustrate the relationship between other types.
  *
- * The commented methods but they should remain abstracted away out of here, but commented for guidance if they come on the subject for this
+ * Commented-out members stay out of this illustration on purpose; they are
+ * kept listed for guidance in case the vocabulary grows to cover them.
  *
  * @see {@link ClimateVariableInterface}
  */
@@ -190,10 +205,10 @@ export interface ClimateVariableInterface$
 }
 
 /**
- * Each item from the map to tell to what they
- * can be used to map to.
+ * One entry of {@link URL_PARAM_DESCRIPTORS}: where a tracked parameter's
+ * value lives in config shape, and how to read it from a live variable.
  *
- * When something is not applicable we use null.
+ * `null` means the parameter has no counterpart in that representation.
  */
 type UrlParamDescriptorsItem = {
 	/**
@@ -221,15 +236,9 @@ type UrlParamDescriptorsItem = {
  * config property and a tracked getter, while leaving keys not in the
  * registry out (this table tracks a subset of `URL_PARAMS` on purpose).
  *
- * Entry order follows `build-map-url-params.ts`'s write order.
+ * Entry order is the write order of {@link toUrlSearchParams}.
  */
 const URL_PARAM_DESCRIPTORS = {
-	[URL_PARAMS.DATASET]: {
-		// Non existent from ClimateVariableInterface
-		// [[ClimateData Using WordPress As Data Source]] -- TODO: Document better inline
-		configKey: null,
-		getter: null,
-	},
 	[URL_PARAMS.VARIABLE_ID]: {
 		configKey: 'id',
 		getter: 'getId',
@@ -274,18 +283,30 @@ const URL_PARAM_DESCRIPTORS = {
 		configKey: 'frequency',
 		getter: 'getFrequency',
 	},
+	[URL_PARAMS.DATASET]: {
+		// No counterpart in ClimateVariableInterface: `dataset` is the group
+		// the variable belongs to, not a property of the variable. It will
+		// be stored in the selection state (`RequiredSelectedValue`); today
+		// its only persistent form is the URL, its value coming from the
+		// WordPress API.
+		configKey: null,
+		getter: null,
+	},
 	[URL_PARAMS.LATITUDE]: {
-		// Non existent from ClimateVariableInterface?
+		// No counterpart in ClimateVariableInterface: a Map-view field the
+		// caller owns, not this vocabulary.
 		configKey: null,
 		getter: null,
 	},
 	[URL_PARAMS.LONGITUDE]: {
-		// Non existent from ClimateVariableInterface?
+		// No counterpart in ClimateVariableInterface: a Map-view field the
+		// caller owns, not this vocabulary.
 		configKey: null,
 		getter: null,
 	},
 	[URL_PARAMS.ZOOM_LEVEL]: {
-		// Non existent from ClimateVariableInterface?
+		// No counterpart in ClimateVariableInterface: a Map-view field the
+		// caller owns, not this vocabulary.
 		configKey: null,
 		getter: null,
 	},
@@ -294,41 +315,65 @@ const URL_PARAM_DESCRIPTORS = {
 };
 
 /**
- * String when selected
- * Null when the user hasn't selected
- * Undefined when not present
- * ??? when disabled? -- shoot. We need.. Number.Infinity? or -0 ?
+ * The stored value of one user-selected field: a string when selected,
+ * `null` when the user has not picked it and the resolved default applies.
+ * Whether a field applies at all is not stored — it is a property of the
+ * variable's configuration. Components get that distinction from a pure
+ * selector's explicit view union (not applicable / defaulted / selected),
+ * never from an `undefined`-carrying stored type: `undefined` does not
+ * survive a JSON round trip.
+ *
+ * Open question: a distinct "disabled" state, if needed, joins that view
+ * union as a named case. It cannot ride on a numeric sentinel, since
+ * `JSON.stringify(Infinity)` produces `null` and would not survive a JSON
+ * round trip.
  */
-export type UserInterfacePossibleState = null | string | undefined;
+export type UserSelectedValue = string | null;
 
 /**
- * Contrary to the other fields, when not selected by user, this must become what was resolved and explicitly set
- * If empty string, it is until [[ClimateData Using WordPress As Data Source]] has found the first dataset and the first avaialble variable and redirected.
+ * Special case for `var` and `dataset`: unlike the other fields, these are
+ * always resolved past bootstrap, so they hold the resolved value even when
+ * the user has not explicitly selected them. The empty string is the
+ * bootstrap state, before the first dataset and the first available
+ * variable have been found and the redirect has happened.
  */
-export type UserInterfaceThatMustBeSetDespiteNotBeingExplicitlySelected = string | '';
+export type RequiredSelectedValue = string;
 
 export type UserInterfaceVisibleGlobal = {
-	[URL_PARAMS.VARIABLE_ID]: UserInterfaceThatMustBeSetDespiteNotBeingExplicitlySelected;
-	[URL_PARAMS.DATASET]: UserInterfaceThatMustBeSetDespiteNotBeingExplicitlySelected;
-	[URL_PARAMS.VERSION]: UserInterfacePossibleState;
-	[URL_PARAMS.THRESHOLD]: UserInterfacePossibleState;
-	[URL_PARAMS.SCENARIO]: UserInterfacePossibleState;
-	[URL_PARAMS.DATE_RANGE]: UserInterfacePossibleState;
-	[URL_PARAMS.FORECAST_TYPE]: UserInterfacePossibleState;
-	[URL_PARAMS.FORECAST_DISPLAY]: UserInterfacePossibleState;
-	[URL_PARAMS.FREQUENCY]: UserInterfacePossibleState;
+	[URL_PARAMS.VARIABLE_ID]: RequiredSelectedValue;
+	[URL_PARAMS.DATASET]: RequiredSelectedValue;
+	[URL_PARAMS.VERSION]: UserSelectedValue;
+	[URL_PARAMS.THRESHOLD]: UserSelectedValue;
+	[URL_PARAMS.SCENARIO]: UserSelectedValue;
+	[URL_PARAMS.DATE_RANGE]: UserSelectedValue;
+	[URL_PARAMS.FORECAST_TYPE]: UserSelectedValue;
+	[URL_PARAMS.FORECAST_DISPLAY]: UserSelectedValue;
+	[URL_PARAMS.FREQUENCY]: UserSelectedValue;
 };
 
 
 export type UserInterfaceVisibleMap = {
-	[URL_PARAMS.LATITUDE]: UserInterfacePossibleState;
-	[URL_PARAMS.LONGITUDE]: UserInterfacePossibleState;
-	[URL_PARAMS.ZOOM_LEVEL]: UserInterfacePossibleState;
-	[URL_PARAMS.INTERACTIVE_REGION]: UserInterfacePossibleState;
+	[URL_PARAMS.LATITUDE]: UserSelectedValue;
+	[URL_PARAMS.LONGITUDE]: UserSelectedValue;
+	[URL_PARAMS.ZOOM_LEVEL]: UserSelectedValue;
+	[URL_PARAMS.INTERACTIVE_REGION]: UserSelectedValue;
 };
 
 /** The URL parameter names this transfer object tracks. */
 type UrlKey = keyof typeof URL_PARAM_DESCRIPTORS;
+
+/**
+ * Whether a descriptor carries the parameter in this vocabulary: both a
+ * config property and a getter exist. `dataset`, `lat`, `lng` and `zoom`
+ * have entries whose fields are `null`: the vocabulary knows the URL-facing
+ * name, and the value lives with the per-app writers and the map view.
+ */
+const isTrackedDescriptor = (
+	descriptor: UrlParamDescriptorsItem
+): descriptor is UrlParamDescriptorsItem & {
+	readonly configKey: ConfigKey;
+	readonly getter: GetterKey;
+} => descriptor.configKey !== null && descriptor.getter !== null;
 
 /**
  * One tracked value, config shape → URL string, or `null` when the parameter
@@ -388,8 +433,11 @@ export class ClimateDataDataSelectorUrlSearchParams {
 		const out = new ClimateDataDataSelectorUrlSearchParams();
 		for (const [param, descriptor] of Object.entries(URL_PARAM_DESCRIPTORS) as [
 			UrlKey,
-			(typeof URL_PARAM_DESCRIPTORS)[UrlKey],
+			UrlParamDescriptorsItem,
 		][]) {
+			if (!isTrackedDescriptor(descriptor)) {
+				continue;
+			}
 			const value = serializeConfigValue(config[descriptor.configKey]);
 			if (value !== null) {
 				out.values.set(param, value);
@@ -408,8 +456,11 @@ export class ClimateDataDataSelectorUrlSearchParams {
 		const out = new ClimateDataDataSelectorUrlSearchParams();
 		for (const [param, descriptor] of Object.entries(URL_PARAM_DESCRIPTORS) as [
 			UrlKey,
-			(typeof URL_PARAM_DESCRIPTORS)[UrlKey],
+			UrlParamDescriptorsItem,
 		][]) {
+			if (!isTrackedDescriptor(descriptor)) {
+				continue;
+			}
 			const value = serializeConfigValue(getters[descriptor.getter]?.());
 			if (value !== null) {
 				out.values.set(param, value);
@@ -420,8 +471,11 @@ export class ClimateDataDataSelectorUrlSearchParams {
 
 	/**
 	 * Fill from what a URL already carries, as a `URL` object or the
-	 * `URLSearchParams` of one. Unknown parameter names are ignored; known
-	 * ones keep their raw string value.
+	 * `URLSearchParams` of one. Every parameter the vocabulary knows is
+	 * retained with its raw string value — including the ones with no
+	 * config/getter counterpart (`dataset`, `lat`, `lng`, `zoom`), so a URL
+	 * round-trips through {@link toUrlSearchParams} unchanged. Truly
+	 * unknown parameter names are ignored.
 	 */
 	static fromUrl(
 		urlOrParams: URL | URLSearchParams
@@ -452,14 +506,20 @@ export class ClimateDataDataSelectorUrlSearchParams {
 		const out: Record<string, unknown> = {};
 		for (const [param, value] of this.values) {
 			const configKey = URL_PARAM_DESCRIPTORS[param].configKey;
+			if (configKey === null) {
+				continue;
+			}
 			out[configKey] = deserializeUrlValue(configKey, value);
 		}
 		return out as ClimateVariableConfigInterfaceWeTrack;
 	}
 
-	/** Parameter-keyed raw string values, as they appear in the URL. */
-	toParamObject(): Record<UrlKey, string | null> {
-		const out = {} as Record<UrlKey, string | null>;
+	/**
+	 * Parameter-keyed raw string values, as they appear in the URL.
+	 * Parameters absent from this selection are absent from the object.
+	 */
+	toParamObject(): Partial<Record<UrlKey, string>> {
+		const out: Partial<Record<UrlKey, string>> = {};
 		for (const [param, value] of this.values) {
 			out[param] = value;
 		}

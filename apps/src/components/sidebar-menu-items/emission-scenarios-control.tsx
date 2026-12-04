@@ -32,15 +32,12 @@ const EmissionScenariosControl: React.FC = () => {
 	const { climateVariable, setScenario, setScenarioCompare, setScenarioCompareTo } = useClimateVariable();
 	const dispatch = useAppDispatch();
 
-
-	const paramsExample = climateVariable
-		? ClimateDataDataSelectorUrlSearchParams.fromClimateVariable(climateVariable)
-		: null;
-
+	const paramsExample = ClimateDataDataSelectorUrlSearchParams.fromUrl(new URL(window.location.href));
+	const currentlyInUrl = paramsExample?.toObject();
 	const scen = 'ssp370';
 	// const { scen, var, th, dataset, ver, } = useFigureOutWhatUserHasSelected()
 
-	console.log('RBx 4\tEmissionScenariosControl climateVariable → URL params', paramsExample?.toObject());
+	console.log('RBx 4\tEmissionScenariosControl climateVariable → URL params', currentlyInUrl);
 	/*
 RBx 4 `paramsExample.toObject()` looks like:
 
@@ -91,7 +88,7 @@ RBx 4 `paramsExample.toObject()` looks like:
 						(option) => option.value !== climateVariable?.getScenarioCompareTo()
 					) ?? []}
 					defaultValue={climateVariable?.getScenario() ?? undefined}
-					value={scen}
+					value={paramsExample?.toObject()?.scenario}
 					onChange={setScenario}
 				/>
 

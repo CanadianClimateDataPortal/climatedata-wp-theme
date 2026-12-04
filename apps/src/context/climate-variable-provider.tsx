@@ -147,7 +147,7 @@ From URLs:
 
 	*/
 
-	console.log('RBx 1\tClimateVariableProvider useAppSelector state.climateVariable', structuredClone( climateVariableData ));
+	// console.log('RBx 1\tClimateVariableProvider useAppSelector state.climateVariable', structuredClone( climateVariableData ));
 
 	/**
 	 * Returns an instance of a climate variable class, derived from the provided climate variable data.
@@ -161,7 +161,7 @@ From URLs:
 		[climateVariableData]
 	);
 
-	console.log('RBx 2a\tClimateVariableProvider useMemo climateVariableData', climateVariable );
+	// console.log('RBx 2a\tClimateVariableProvider useMemo climateVariableData', climateVariable );
 	/*
 
 `climateVariable` looks like:

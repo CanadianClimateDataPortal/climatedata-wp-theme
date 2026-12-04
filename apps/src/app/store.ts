@@ -24,11 +24,16 @@ import { wpApiSlice } from '@/services/wp-node';
  * Configures and exports the Redux store for the application.
  *
  * The store is configured with the following reducers:
+ * - `climateVariable`: Handles the state of the selected climate variable.
  * - `map`: Handles state related to the map feature.
+ * - `download`: Handles state related to the download feature.
+ * - `urlSync`: Keeps the Map app's URL in sync with the store.
+ * - `downloadUrlSync`: Keeps the Download app's URL in sync with the store.
+ * - `s2d`: Handles the state of the seasonal-to-decadal (S2D) data releases.
  * - `wpApiSlice.reducerPath`: Handles state related to Wordpress API interactions using the `wpApiSlice` reducer.
  *
  * Middleware:
- * - The default middleware is extended with the middleware from `apiSlice`.
+ * - The default middleware is extended with the middleware from `wpApiSlice`.
  *
  * @see {@link https://redux-toolkit.js.org/api/configureStore} for more information on configuring the store.
  */

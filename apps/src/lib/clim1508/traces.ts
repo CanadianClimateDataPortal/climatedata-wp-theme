@@ -56,8 +56,10 @@
  * selection state → the sidebar reflects it; fields the URL omits show
  * their resolved defaults.
  *
- * Handled today: the vocabulary's `fromUrl` exists only in the sketch
- * (`climate-variable-map.ts`) and has no production caller. The live
+ * Handled today: the vocabulary's `fromUrl` (`climate-variable-map.ts`) is
+ * called at store start-up (`features/what-is-currently-selected-by-user.ts`,
+ * the lazy initial state) and, as an illustration, during render in
+ * `components/sidebar-menu-items/emission-scenarios-control.tsx`. The live
  * path is the hand-rolled per-field parse in `use-url-sync.ts`
  * (`setClimateVariableFromUrlParams` and its sibling updaters), which
  * dispatches into the `climateVariable` and `map` slices directly.
@@ -96,25 +98,25 @@
 /**
  * 4. User change through the sidebar.
  *
- * Path: the user picks a value in the sidebar → the component dispatches
- * a map-slice setter → the silent listener (`extraReducers`) updates the
- * selection slice from that same action → the listener middleware
- * rewrites the URL from the selection.
+ * Path: the user picks a value in the sidebar → the control records the
+ * pick in the selection slice and calls the provider setter as before →
+ * the URL write stays where it is today.
  *
- * Handled today: only the first step is real. The dispatches land in the
- * `climateVariable` / `map` slices; the URL write is a React effect in
- * `use-url-sync.ts` (`updateUrlWithDebounce`, debounced, then
+ * Handled today: for `ver`, `VersionsDropdown` dispatches
+ * `userPickedField` (`features/what-is-currently-selected-by-user.ts`),
+ * and a `?ver=` in the URL is read once into the slice's lazy initial
+ * state at store start-up. `dataset` reaches the slice through an
+ * `extraReducers` case on `setDataset`. Other fields only dispatch into
+ * the `climateVariable` / `map` slices. The URL write is a React effect
+ * in `use-url-sync.ts` (`updateUrlWithDebounce`, debounced, then
  * `history.replaceState` through `buildMapUrlParams`). The
- * `extraReducers` silent listener and the listener-middleware write are
- * sketched in comments in the selection slice
- * (`features/what-is-currently-selected-by-user.ts`), not implemented.
+ * listener-middleware URL write is sketched in comments in the selection
+ * slice, not implemented.
  *
- * Target home: whichever per-field binding is chosen for URL-in (the
- * open binding question in the selection slice — early-load parse, a
- * silent listener, or both). The `extraReducers` listener and the
- * listener-middleware write in that sketch are illustrated candidates,
- * not decisions. URL writes keep composing the writer of record
- * (trace 5) under any of them.
+ * Target home: the pick path of `ver` (`userPickedField`) for each field.
+ * Its shape for fields outside the `global` group, or with a non-string
+ * value, is open, and so is whether the provider setter records the pick.
+ * URL writes keep composing the writer of record (trace 5).
  *
  * Gap: today's writer depends on a `useEffect` dependency list — a field
  * added to the store without touching that list silently stops syncing
@@ -127,11 +129,11 @@
  * Path: any URL write (bootstrap, user change, language switch) fills the
  * query, field by field, under fixed rules: `var` always when the
  * variable has an id; `th` only when the variable supports thresholds and
- * has a value; `cmp=1` only when comparing (and `cmpTo` only with it);
- * `dateRange` only when picked for an S2D variable (reads `class` and
- * `dateRangePicked`) and different from the default; the remaining
- * simple fields only when different from their defaults; write order is
- * fixed.
+ * has a value; `scen` whenever set; `cmp=1` only when comparing (and
+ * `cmpTo` only with it); any variable's `dateRange` when it differs from the
+ * static `dateRange` value, and for an S2D variable only once `dateRangePicked`
+ * is true; the remaining simple fields only when different from the
+ * static config value; write order is fixed.
  *
  * Handled today: `addClimateVariableParamsToUrl` in
  * `lib/url-params/build-map-url-params.ts` (with `addMapOnlyParamsToUrl`
@@ -156,7 +158,9 @@
  * Handled today: nowhere. No `popstate` listener exists in production
  * code; the mechanism is a placeholder in the selection sketch, pending
  * the per-field binding decision (early-load parse, silent listener, or
- * both, one per field).
+ * both, one per field). For `ver` the binding is decided: a lazy initial
+ * state reads the URL once, and the control dispatches `userPickedField`.
+ * `popstate` stays unhandled; back and forward is a follow-up.
  *
  * Target home: whichever binding is chosen; the constraint any choice
  * must respect is that the selection slice keeps no reducers of its own.
@@ -180,10 +184,9 @@
  * variable is dispatched at all — the page stays without a variable, no
  * error, no redirect, no message.
  *
- * Target home: with the validation functions outside Redux (the
- * scenario-trio family), shared by the open and `popstate` entry paths
- * (traces 2 and 6) so they repair identically; the per-field policy set
- * is to be stated in one place rather than scattered inline.
+ * Target home: out of CLIM-1508 (the Q-307 answer, and OUT-5: no new
+ * validity check on URL values). The work only states the policy per
+ * field, in one place.
  *
  * Gap: the unknown-`var` silence; and the per-field policies that do
  * exist are scattered inline in `use-url-sync.ts` rather than stated in
@@ -226,8 +229,9 @@
  * step 1); the Map-side region gate (no `USER` region on the map) is
  * noted in the selection sketch's example state.
  *
- * Target home: Download adopts the shared vocabulary field by field;
- * the Download-only region value stays app-specific.
+ * Target home: none in CLIM-1508 — Download is out of its scope, and the
+ * `download` group of the selection slice gets no logic. The
+ * Download-only region value stays app-specific.
  *
  * Gap: the wizard's non-URL state (format, layers, points/areas) has no
  * persistence at all — a shared link is a restart of the wizard, not a
@@ -288,7 +292,8 @@
  *
  * Handled today: tracked provisionally in the vocabulary's descriptor
  * table (`climate-variable-map.ts`, the `region` entry) and called out
- * as an open classification question in the module README; written as a
+ * as an open classification question (`workspace/2-design/URL-VOCABULARY.md`
+ * section 2.1, `workspace/1-start/STATUS.md` SQ-2); written as a
  * simple default-compared field by the Map writer (trace 5).
  *
  * Target home: one settled classification, recorded in the descriptor
@@ -324,22 +329,22 @@
 /**
  * 14. Two-layer landing.
  *
- * Path: the sketch's selection state currently stores `null` for
- * unpicked fields (a one-layer shape: stored value or nothing) → when
- * the two-layer model lands, layer 1 holds sparse explicit picks only
- * (a field absent, never `null`), and layer 2 resolves defaults plus
- * picks into the effective value the components consume.
+ * Path: layer 1 holds explicit picks only, and layer 2 resolves
+ * defaults plus picks into the value the components consume. Absent or
+ * `null` for an unpicked field: open, see
+ * `workspace/1-start/STATUS.md` SQ-3.
  *
- * Handled today: the sketch
- * (`features/what-is-currently-selected-by-user.ts`) still uses the
- * one-layer shape — `null` means "not picked, show the resolved
- * default"; the not-applicable / defaulted / selected triad is sketched
- * as a pure selector over the stored value plus the applicability
- * function.
+ * Handled today: the selection slice
+ * (`features/what-is-currently-selected-by-user.ts`) stores `null` for
+ * an unpicked field. One field resolves through layer 2: `ver`, with the
+ * pure resolver `resolveVersionField` (`lib/clim1508/resolve-version-field.ts`)
+ * read through `useVersionField` (`hooks/use-version-field.ts`). It
+ * returns the not-applicable / defaulted / selected view with the value
+ * and the options; the parent hides the control on `not-applicable`.
  *
- * Target home: layer 1 in the selection slice (sparse picks), layer 2
- * in the resolution layer; whether the resolved value is stored or
- * derived each time is left open by the sketch (stored-vs-derived).
+ * Target home: layer 1 in the selection slice; layer 2 as one pure
+ * resolver per field, computed on read and never stored, as
+ * `resolveVersionField` does (`workspace/2-design/PATH-A.md` AD-6).
  *
  * Gap: the `null`-in-state shape and the two-layer shape cannot both
  * hold — every consumer reading `=== null` as "defaulted" must move to

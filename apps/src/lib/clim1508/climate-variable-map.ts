@@ -4,8 +4,8 @@
  * One table, {@link URL_PARAM_DESCRIPTORS}, maps each URL parameter that
  * names "what data" a view shows — `var`, `ver`, `th`, `scen`, `cmp`,
  * `cmpTo`, `freq`, `dateRange`, `fcastType`, `fcastDisp`, plus `region`,
- * tracked provisionally pending the open classification question (see this
- * folder's `README.md`) — to the `ClimateVariableConfigInterface` property
+ * tracked provisionally pending the open classification question (see
+ * `workspace/2-design/URL-VOCABULARY.md` in this folder, section 2.1) — to the `ClimateVariableConfigInterface` property
  * that carries it and the `ClimateVariableInterface` getter that reads it.
  * `dataset` is also a shared "what data" field and stays to be moved in:
  * today only the per-app writers carry it.
@@ -29,8 +29,8 @@
  * Adding a tracked parameter whose value encodes as a plain string means
  * one entry in {@link URL_PARAM_DESCRIPTORS}; a non-generic encoding (today:
  * `dateRange`, `scenarioCompare`) also needs its case in the value encoders
- * below. This folder's `README.md` describes the problem, the ownership
- * boundaries, and the current status.
+ * below. `workspace/2-design/URL-VOCABULARY.md` in this folder (section 3)
+ * describes the charter and the ownership boundaries.
  *
  * Encodings (matching `build-map-url-params.ts`; parameter write order is
  * the descriptor table's entry order, for readable, diffable URLs):
@@ -59,7 +59,7 @@
  * its encodings; the URL-sync work (see the selection-state sketch)
  * composes it rather than replacing it.
  *
- * Status: sketch on branch `CLIM-1508_Map-Selection-Store.RENOIRS`; the
+ * Status: sketch on branch `CLIM-1508_Map-Selection-Store.KEEP_RENOIRS_BASE`; the
  * direction is not final.
  */
 

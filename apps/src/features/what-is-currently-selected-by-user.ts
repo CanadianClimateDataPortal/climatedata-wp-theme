@@ -8,14 +8,23 @@
  * representation of the state inside the `climateVariable` object.
  */
 
-import { createSlice } from '@reduxjs/toolkit';
+import {
+	createAction,
+	createSlice,
+} from '@reduxjs/toolkit';
 
 // `setDataset` is the map slice's action creator. This file reacts to the
 // action it dispatches; it never dispatches the map slice's actions itself.
 
 import { setDataset } from './map/map-slice';
 
+// Same contract for the climate variable slice's action creator.
+import { updateClimateVariable } from '@/store/climate-variable-slice';
+
+import type { ClimateVariableConfigInterface } from '@/types/climate-variable-interface';
+
 import {
+	ClimateDataDataSelectorUrlSearchParams,
 	type UserInterfaceVisibleMap,
 	type UserInterfaceVisibleGlobal,
 	type UserSelectedValue,
@@ -106,6 +115,35 @@ const initialState: UserInterfaceSelectionState = {
 }
 
 /**
+ * A `ver` value in the page URL counts as a user pick: a shared or
+ * reloaded link restores what the user picked. Only `ver` is read from the
+ * URL for now; the other fields keep the initial values above until each
+ * one is wired the same way.
+ *
+ * There is no `window` outside a browser (a test without a DOM), and an
+ * absent or empty `ver` is no pick.
+ */
+const readPickedVersionFromUrl = (): UserSelectedValue => {
+	if (typeof window === 'undefined') {
+		return null;
+	}
+	const params = ClimateDataDataSelectorUrlSearchParams.fromUrl(
+		new URL(window.location.href),
+	).toParamObject();
+	return params.ver || null;
+};
+
+/**
+ * The user picked a value for one field, in a sidebar control. It is
+ * dispatched on every pick, including a pick of the value already shown:
+ * that still turns a resolved default into an explicit pick.
+ */
+export const userPickedField = createAction<{
+	field: keyof UserInterfaceVisibleGlobal;
+	value: string;
+}>('whatIsCurrentlySelectedByUser/userPickedField');
+
+/**
  * The slice keeps no reducers of its own. How a field's value enters this
  * state is the open binding question, not a decision; the requirement and
  * the smallest footprint of change will decide. Candidate mechanisms:
@@ -129,7 +167,15 @@ const initialState: UserInterfaceSelectionState = {
  */
 const slice = createSlice({
 	name: 'what-is-currently-selected-by-user',
-	initialState,
+	// A lazy initializer: the URL is read when the store initializes this
+	// slice, not when this module is imported.
+	initialState: (): UserInterfaceSelectionState => ({
+		...initialState,
+		global: {
+			...initialState.global,
+			ver: readPickedVersionFromUrl(),
+		},
+	}),
 	reducers: {},
 	extraReducers: (builder) => {
 		// Illustration of the silent-listener mechanism, one case, kept
@@ -142,6 +188,23 @@ const slice = createSlice({
 			// the first dataset/variable redirect resolves.
 			state.global.dataset =
 				action.payload === null ? '' : String(action.payload.term_id);
+		});
+
+		builder.addCase(userPickedField, (state, action) => {
+			state.global[action.payload.field] = action.payload.value;
+		});
+
+		// An update that clears the version (for example, a download step
+		// reset) clears the pick too.
+		builder.addCase(updateClimateVariable, (state, action) => {
+			const update: Partial<ClimateVariableConfigInterface> | null = action.payload;
+			if (
+				update &&
+				'version' in update &&
+				update.version == null
+			) {
+				state.global.ver = null;
+			}
 		});
 	},
 });

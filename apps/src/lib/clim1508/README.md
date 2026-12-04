@@ -95,6 +95,12 @@ its real home when its idea graduates; the line here is deleted then.
   sketched in comments (listener middleware out, `popstate` in).
 - `../../app/store.ts` — where that state would live: registered as
   `whatIsCurrentlySelectedByUser`.
+- `traces.ts` — the situations checklist: every path the climate-variable
+  selection takes through the system (open, change, back/forward, share,
+  switch, validate), each with where it is handled today, its target home,
+  and the gaps found while verifying. The column to check when wiring a
+  field manually or refactoring; an empty "Handled today" column is a
+  visible hole.
 
 ## Tests and checks
 

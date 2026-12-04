@@ -165,6 +165,9 @@ export interface ClimateVariableConfigInterface$
 	 * dateRange or {@link URL_PARAMS.DATE_RANGE}
 	 */
 	dateRange?: string[] | null;
+	// Illustration, not tracked by the vocabulary: defaults like this live
+	// in the variable's configuration, which is where the resolution layer
+	// reads them.
 	defaultDateRange: string[] | null;
 	/**
 	 * fcastType or {@link URL_PARAMS.FORECAST_TYPE}
@@ -179,8 +182,16 @@ export interface ClimateVariableConfigInterface$
 /**
  * This typing is intended to illustrate the relationship between other types.
  *
- * Commented-out members stay out of this illustration on purpose; they are
- * kept listed for guidance in case the vocabulary grows to cover them.
+ * The commented-out members exist on the real `ClimateVariableInterface`;
+ * they sit here commented to show the component complexity adjacent to the
+ * current value — the "which value do we use" conditionals the components
+ * carry today, inline and tangled. They are three different kinds:
+ * defaults (`getDefaultScenario`, `getDefaultDateRange`), option
+ * availability (`getScenarios`), and validation
+ * (`getValidScenarioForVersion`). This vocabulary's focus is the current
+ * value and mapping the state from a `climateVariable` instance; which of
+ * these kinds joins which layer or function is for the resolution and
+ * validation work to place, not for this illustration.
  *
  * @see {@link ClimateVariableInterface}
  */
@@ -219,12 +230,11 @@ type UrlParamDescriptorsItem = {
 	 * The method name on ClimateVariableInterface
 	 */
 	readonly getter: GetterKey | null;
-	/**
-	 * The method name that can return the default value.
-	 *
-	 * We don't always have a "getDefault"
-	 */
-	readonly getDefaultMethod?: string;
+	// No default source here on purpose: defaults live in the variable's
+	// configuration; the resolution layer produces the effective per-field
+	// value, and components consume it as a controlled `value`. The writer
+	// of record keeps its whole-`defaultConfig` input — the caller shape
+	// its inclusion rules read.
 };
 
 /**
@@ -288,7 +298,8 @@ const URL_PARAM_DESCRIPTORS = {
 		// the variable belongs to, not a property of the variable. It will
 		// be stored in the selection state (`RequiredSelectedValue`); today
 		// its only persistent form is the URL, its value coming from the
-		// WordPress API.
+		// WordPress API. Its write side stays composed with the per-app
+		// writers until the URL sync is wired.
 		configKey: null,
 		getter: null,
 	},

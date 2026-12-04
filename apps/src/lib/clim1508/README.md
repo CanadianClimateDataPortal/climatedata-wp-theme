@@ -73,10 +73,13 @@ Parameter write order is the descriptor table's entry order, for readable, diffa
 
 Sketch on branch `CLIM-1508_Map-Selection-Store.RENOIRS`; the direction is
 not final. Planned next: `fromClimateVariable` reduces to
-`fromConfig(variable.toObject())`; an optional `defaultConfigKey` per
-descriptor entry for the writer's default comparison; the store's URL sync
-reads and writes through this vocabulary; Download adopts it step by step
-(today its URL carries only `dataset` and `var`).
+`fromConfig(variable.toObject())`; the store's URL sync
+reads and writes through this vocabulary, composing the writer of record;
+Download adopts it step by step
+(today its URL carries only `dataset` and `var`). Defaults need no
+per-field slot here: they live in the variable's configuration, the
+resolution layer produces the effective per-field value, and components
+consume it as a controlled `value`.
 
 ## Sketches elsewhere in this branch
 
@@ -84,12 +87,12 @@ The idea files of this work, kept few and small so they stand out from the
 rest of the code. Each sketch lives with the code it sketches and moves to
 its real home when its idea graduates; the line here is deleted then.
 
-- `../../features/what-is-currently-applicable-requested-by-user.ts` — the
-  selection state: what the user has selected and what is applicable
-  (triad: not applicable / defaulted / selected), updated
-  silently by reacting to the same dispatched actions (`extraReducers`),
-  with the URL-sync half sketched in comments (listener middleware out,
-  `popstate` in).
+- `../../features/what-is-currently-selected-by-user.ts` — the
+  selection state: the user's explicit selections only (sparse picks);
+  applicability and the not-applicable / defaulted / selected triad are
+  derived by selectors, never stored. Updated silently by reacting to the
+  same dispatched actions (`extraReducers`), with the URL-sync half
+  sketched in comments (listener middleware out, `popstate` in).
 - `../../app/store.ts` — where that state would live: registered as
   `whatIsCurrentlySelectedByUser`.
 

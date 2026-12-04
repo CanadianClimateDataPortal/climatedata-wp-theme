@@ -15,7 +15,7 @@ import downloadReducer from '@/features/download/download-slice';
 import urlSyncReducer from '@/features/url-sync/url-sync-slice';
 import downloadUrlSyncReducer from '@/features/download/download-url-sync-slice';
 import s2dReducer from '@/features/s2d/s2d-slice';
-import whatIsCurrentlySelectedByUser from '@/features/what-is-currently-applicable-requested-by-user';
+import whatIsCurrentlySelectedByUser from '@/features/what-is-currently-selected-by-user';
 
 // API Slices and Reducers - Fetch requests that are going to populate the store
 import { wpApiSlice } from '@/services/wp-node';

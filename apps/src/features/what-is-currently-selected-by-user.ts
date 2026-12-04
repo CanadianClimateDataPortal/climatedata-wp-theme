@@ -6,10 +6,6 @@
  *
  * This state is an example of what the URL state should be; it is not a
  * representation of the state inside the `climateVariable` object.
- *
- * The file name predates the values-only decision: "applicable" is never
- * stored here. The slice name — `whatIsCurrentlySelectedByUser` — is the
- * operative one; both names will change before this graduates.
  */
 
 import { createSlice } from '@reduxjs/toolkit';
@@ -126,10 +122,13 @@ const initialState: UserInterfaceSelectionState = {
  * they go to different layers (see the two-layer note below). The
  * remaining map-slice setters (`setVariable`, `setThresholdValue`,
  * `setInteractiveRegion`, `setMapCoordinates`, ...) get the same treatment
- * as their fields join this state.
+ * as their fields join this state — one by one, wired manually; what this
+ * branch adds is the scaffolding (the descriptor table, the one-case
+ * `addCase` illustration, the listener sketch, the contract below), not a
+ * bulk wiring of the fields.
  */
 const slice = createSlice({
-	name: 'what-is-currently-applicable-requested-by-user',
+	name: 'what-is-currently-selected-by-user',
 	initialState,
 	reducers: {},
 	extraReducers: (builder) => {
@@ -171,6 +170,18 @@ export default slice.reducer;
  * The example state above predates this split: it still shows `null`s with
  * default semantics. When the two-layer model lands, those `null`s move to
  * layer 2 or to absence.
+ *
+ * Component contract: a sidebar control becomes
+ * `<Dropdown value={resolvedPerField} onChange={…} />`, where the resolved
+ * value comes from a hook in the shape sketched in
+ * `emission-scenarios-control.tsx` (`useFigureOutWhatUserHasSelected()`
+ * returning `{ scen, var, th, dataset, ver, … }`), and the tangled inline
+ * fallbacks (`climateVariable?.getScenario() ?? undefined`) move into that
+ * hook. The `defaultValue` prop in that steering commit illustrates the two
+ * sources — the user pick and the resolved default — but is not a working
+ * API today: `ui/dropdown.tsx` never forwards it, and a controlled Radix
+ * `Select` ignores `defaultValue` while `value` is set. The default
+ * mechanism therefore lives in the resolution layer, not in the prop.
  */
 
 /**
@@ -205,15 +216,25 @@ export default slice.reducer;
  * });
  * ```
  *
- * `hydrateFromUrl` parses the query through the `clim1508` vocabulary and
- * dispatches the plain action that fills this state. The store is the
- * source of truth in that sketch; the URL is its projection — open
+ * `hydrateFromUrl` is a placeholder for the URL-in path: it parses the
+ * query through the `clim1508` vocabulary and then binds values the same
+ * way the open binding question above decides — early-load parse, a silent
+ * listener, or both, one per field. It is not a mechanism choice; the
+ * slice's contract (no reducers of its own) is a requirement the chosen
+ * binding must respect, not something this sketch settles. The store is
+ * the source of truth in that sketch; the URL is its projection — open
  * question: whether the store or the URL is authoritative.
  *
  * On the write side, `serializeSelection` composes the Map writer's rules:
  * `addClimateVariableParamsToUrl` (`../url-params/build-map-url-params.ts`)
  * owns the per-field write rules (default comparison, gating, write
  * order), so the vocabulary and the writer cannot drift apart.
+ * `serializeSelection` is a placeholder name, not a `clim1508` method yet:
+ * when it is implemented it reassembles the full config the writer needs —
+ * the writer reads `class` and `dateRangePicked` for the S2D
+ * unpicked-range gate — from the existing `climateVariable` slice, and
+ * resolves `defaultConfig` by id exactly as `buildMapUrlParams` does; the
+ * selection slice supplies only the user-picked overrides.
  *
  * React consumes this state through `useSelector`. The simple case is a
  * primitive — e.g. the derived canonical string — which compares by value.

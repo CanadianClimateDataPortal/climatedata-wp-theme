@@ -63,7 +63,7 @@ userPickedField({field:'ver'})   lazy initialState reads ?ver
 | The person picks a version, including a re-pick of the version shown | `userPickedField({ field: 'ver', value })`, a `createAction` defined outside the slice | set to the value |
 | The page loads with `?ver=` | none: a lazy `initialState` reads the URL once | set to the URL value |
 | The Download step reset clears `version` | `updateClimateVariable({ version: null })` | cleared |
-| The person switches variable | none | nothing happens. The old pick stays (J-2, PATH-A AQ-1). |
+| The person switches variable | `setClimateVariable` case in the slice | cleared when `payload.version` differs from the pick (commit "CLIM-1508: Clear the version pick when the new variable does not keep it", J-2, PATH-A AQ-1). |
 
 ## 3. The resolution, layer 2 (`lib/clim1508/resolve-version-field.ts`, a pure function with 10 tests)
 
@@ -130,13 +130,16 @@ Each call names its home in PATH-A, where its state is kept.
   for now the shown value is always `getVersion()`. When the class stops holding the selection, the check
   becomes `getVersions().includes(picked)`. Home: PATH-A AD-3, which Renoir is to confirm.
 - **J-2 EDGE-2 is not in layer 1.** EDGE-2 says a pick that is no longer valid falls back to the default.
-  Here, the resolver applies it to what is shown (J-1), but layer 1 keeps the old pick. A first version
+  Here, the resolver applies it to what is shown (J-1), but layer 1 kept the old pick. That was a bug:
+  the pick must be cleared when the field becomes absent or its value invalid, and it is not restored later
+  (Renoir, 2026-12-05). For `ver` it is fixed by the commit "CLIM-1508: Clear the version pick when the new
+  variable does not keep it". The other fields are not done. A first version
   deleted the pick when the person switched variable, by reading `payload.versions` in a reducer. A later
   check found it wrong: 44 of the 58 configs have no `versions` list, because their class supplies the
   list. So that version was removed. A correct deletion needs the class's `getVersions()`. A reducer can
   only get it by importing the class factory. Otherwise the deletion must run where the instance already
-  exists: a listener middleware, or the provider. This decision is open (PATH-A AQ-1). EDGE-2 stays the
-  target rule (STATUS.md, "The pruning rule").
+  exists: a listener middleware, or the provider. Where the general deletion runs is open (PATH-A AQ-1).
+  EDGE-2 is the rule (STATUS.md, "The pruning rule").
 - **J-8 An invalid `?ver=` already shows a value that is not among the options.** This existed before the
   change. `use-url-sync.ts` near line 170 copies `ver` without checking it, while it does check
   frequency. Example: `?var=snow_days&ver=cmip5` makes the map and the dropdown both use `cmip5`, which is

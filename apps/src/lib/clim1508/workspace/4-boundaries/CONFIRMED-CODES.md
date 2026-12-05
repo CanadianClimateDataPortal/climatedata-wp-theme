@@ -271,6 +271,8 @@ Confirmed: (2026-12-01 20:34)
 
 **Note (2026-12-04).** EDGE-2 is the target rule; see STATUS.md, "The pruning rule".
 
+**Note (2026-12-05).** Renoir decided that EDGE-2 stands as confirmed, with one reading. When the person's own change makes a field absent or its value no longer applicable, the value is dropped from the store, the selection slice included, and from the URL. It is not kept and not restored later.
+
 #### EDGE: Checked cases
 
 Checked cases (2026-12-01 20:41) · The work is checked against six cases: his four S2D screenshots (not in this folder) and the two EDGE-1b URLs.

@@ -36,7 +36,8 @@ Keep the diff small: change only what ties the field's value and visibility to i
 - A URL value counts as a pick. `var` and `dataset` are mandatory.
 - A component gets one resolved value: `value={field.value}`. The parent reads visibility from the view.
 - While the class still holds the value in effect, `selected` means "picked and in effect".
-- **Pruning.** EDGE-2 is the target rule; see STATUS.md, "The pruning rule". Do not claim pruning works if
+- **Pruning.** EDGE-2 is the rule: the pick is cleared when its field becomes absent or its value invalid,
+  and it is not restored later. See STATUS.md, "The pruning rule". Do not claim pruning works if
   your field does not do it.
 - Comments and READMEs follow `4-boundaries/COMMENT-RULES.md`: say what the file cannot show, in simple
   English, for a reader with no ticket.

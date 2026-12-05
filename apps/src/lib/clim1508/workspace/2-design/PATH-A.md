@@ -248,7 +248,7 @@ const slice = createSlice({
 | The person picks a version, including a re-pick of the version already shown | set to the value |
 | The page opens with `?ver=cmip5` | set to `cmip5` at store start-up |
 | A Download step reset clears the version | cleared (`null`) |
-| The person switches variable | nothing happens (see AQ-1 in section 7) |
+| The person switches variable | cleared when the new variable does not keep the picked version, by a `setClimateVariable` case in the slice (commit "CLIM-1508: Clear the version pick when the new variable does not keep it"). Other fields do not do this yet (see AQ-1 in section 7) |
 
 Why not a silent listener on `updateClimateVariable`: the URL load goes through `setClimateVariable`, and
 `setVersion` returns early (`context/climate-variable-provider.tsx`, about line 746) when the value equals
@@ -280,7 +280,7 @@ export function resolveVersionField(variable, picked): VersionFieldView {
 Why `selected` compares with `getVersion()` (AD-3): the class still holds the version in effect, and the
 map reads it from there. If the resolver trusted the pick alone, the dropdown and the map could show
 different versions. One case: the person picks cmip5, switches to a Station variable (no versions), then
-switches back. The first build of the spike had exactly this bug, and this rule fixed it. The class has dropped the version, while layer 1 still holds cmip5. So for now, `selected`
+switches back. The first build of the spike had exactly this bug, and this rule fixed it. The class has dropped the version, while layer 1 held cmip5. Under EDGE-2 layer 1 must not hold it: the pick is cleared when the field becomes absent, and it does not come back later. The commit "CLIM-1508: Clear the version pick when the new variable does not keep it" does this for `ver` (AQ-1). So for now, `selected`
 means "picked by the person, and currently in effect", and the value shown always equals what the map uses.
 When the class stops holding the selection, the check becomes `options.includes(picked)` and the default
 becomes `options[0]`.
@@ -352,7 +352,7 @@ The component no longer computes a fallback. It keeps a defensive `return null` 
 
 | Code | Question | Why it matters |
 |---|---|---|
-| AQ-1 | How and where does the store delete a pick that the current variable no longer accepts? | EDGE-2 (Renoir, 2026-12-01) is the target: a pick that is no longer valid falls back to the default, and the store stops tracking it. Keeping the pick for now is the spike's transition rule; Renoir to confirm. The resolver already shows the default (AD-3), but layer 1 keeps the old pick. Deleting it correctly needs the class's `getVersions()`, because 44 of 58 configs carry no `versions` list. A reducer would have to import the class factory (`createClimateVariable` in the provider), or the deletion must run where the instance exists: a listener middleware, or the provider. A first attempt that read the config list was wrong and was removed. |
+| AQ-1 | How and where does the store delete a pick that the current variable no longer accepts? | Decided (Renoir, 2026-12-05), matching EDGE-2 and REQ-8 step 4: the pick is cleared when the field becomes absent or its value invalid. It is dropped from the store, the selection slice included, and from the URL. It is not kept and not restored later. Keeping the pick is a bug, not a transition rule. Done for `ver`: the commit "CLIM-1508: Clear the version pick when the new variable does not keep it" adds a `setClimateVariable` case in the slice that clears `global.ver` when `payload.version` differs from the pick, with 7 tests. Still open: a URL `?var=<S2D>&ver=cmip5` lands unchecked in `_config.version` at load (Q-307), and the same clearing for the other fields is not done. A general deletion needs the class's `getVersions()`, because 44 of 58 configs carry no `versions` list. A reducer would have to import the class factory (`createClimateVariable` in the provider), or the deletion must run where the instance exists: a listener middleware, or the provider. A first attempt that read the config list was wrong and was removed. |
 | AQ-2 | What shape does the pick action take for the other fields? | `userPickedField` only addresses `global` fields with a string value. It cannot reach `region` (in `map`), colour scheme (no slot yet), or an un-pick (needed by `cmp`). It also accepts `dataset`, which the `setDataset` listener already maintains. |
 | AQ-3 | Where is the pick recorded: in each control, or once in the setter? | Today a pick writes twice: `userPickedField` and `setVersion`. Another control of the same field (the Download step `components/download/ui/version-download-fields.tsx`) calls `setVersion` only. Recording the pick inside `setVersion`, before its early return, would cover every control. |
 | AQ-4 | Is layer 2 stored or computed? | Closed by AD-6. |

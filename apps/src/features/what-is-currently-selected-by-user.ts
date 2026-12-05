@@ -18,8 +18,8 @@ import {
 
 import { setDataset } from './map/map-slice';
 
-// Same contract for the climate variable slice's action creator.
-import { updateClimateVariable } from '@/store/climate-variable-slice';
+// Same contract for the climate variable slice's action creators.
+import { setClimateVariable, updateClimateVariable } from '@/store/climate-variable-slice';
 
 import type { ClimateVariableConfigInterface } from '@/types/climate-variable-interface';
 
@@ -202,6 +202,23 @@ const slice = createSlice({
 				update &&
 				'version' in update &&
 				update.version == null
+			) {
+				state.global.ver = null;
+			}
+		});
+
+		// A new climate variable (a switch, or the load of a URL) carries
+		// the version in effect for it: the provider keeps the previous
+		// version only when the new variable offers it, and a variable
+		// with no versions gets none. A pick that differs from that
+		// version is no longer in effect, so it is cleared and the default
+		// shows. On a URL load both sides read the same `?ver=`, so the
+		// pick stays. A `null` payload (no variable) changes nothing.
+		builder.addCase(setClimateVariable, (state, action) => {
+			const config: ClimateVariableConfigInterface | null = action.payload;
+			if (
+				config &&
+				config.version !== state.global.ver
 			) {
 				state.global.ver = null;
 			}

@@ -19,7 +19,7 @@ FIELD-INVENTORY.md has the full entry.
 
 | Field | State | Key trap |
 |---|---|---|
-| `ver` | done | A version change resets `scen`, `cmp`, `cmpTo`. The pick is not deleted yet when it stops applying (PATH-A AQ-1). |
+| `ver` | done | A version change resets `scen`, `cmp`, `cmpTo`. The pick is cleared when the new variable does not keep it (commit "CLIM-1508: Clear the version pick when the new variable does not keep it"). A URL `ver` on S2D is still stored unchecked (Q-307). See PATH-A AQ-1. |
 | `th` | next (proposed) | URL value is not checked against the list (SQ-7). Shown only with two or more thresholds. |
 | `fcastType` | later | The base getter answers for every variable: gate applicability on S2D, not on the getter. Fallback dispute Q-305 (OPEN-ITEMS-KEPT.md). |
 | `fcastDisp` | later | Drives the mask's disabled state, the decadal time-period hide and the release date. |
@@ -56,10 +56,12 @@ What a session needs before it starts `th`:
 
 ## The pruning rule
 
-EDGE-2 is the target rule: a pick that is no longer valid falls back to the default, and the store stops
-tracking it. PATH-A AD-3 is only the display rule for the transition, while the class still holds the
-value in effect: `selected` means "picked and in effect". PATH-A AQ-1 is the open question of how and
-where to delete the pick correctly. For URL values the reader takes unchecked today, Q-307 (OPEN-ITEMS-KEPT.md) keeps the
+EDGE-2 is the rule, and Renoir decided it again on 2026-12-05. A chosen value is kept while its field
+applies and the value is still valid. When the person's own change makes the field absent or the value no
+longer applicable, the pick is cleared from the store, the selection slice included, and from the URL. It
+is not kept and not restored later. PATH-A AD-3 is only the display rule for the transition, while the class
+still holds the value in effect: `selected` means "picked and in effect". PATH-A AQ-1 is the open question
+of where the clearing runs. It is done for `ver` (commit "CLIM-1508: Clear the version pick when the new variable does not keep it"). The other fields are not done. For URL values the reader takes unchecked today, Q-307 (OPEN-ITEMS-KEPT.md) keeps the
 current behaviour (OUT-5).
 
 ## Open questions

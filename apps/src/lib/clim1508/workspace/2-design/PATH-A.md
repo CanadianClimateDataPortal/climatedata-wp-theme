@@ -1,11 +1,12 @@
 Source: the Path A analysis plan, a working draft of 2026-12-04 (a working folder outside the repos).
-Snapshot date: 2026-12-04
+Snapshot date: 2026-12-04 for the copy. This is a live document, last updated 2026-12-07.
 Trimmed: vault frontmatter and draft notes cut; "not yet adopted" cut (Path A is current); AD-3, AD-4 marked current; AQ-1 states EDGE-2 as the target; the earlier working codes cut.
 
 # CLIM-1508 Path A
 
 This is a live document. Update it session after session, when a field moves to Path A or when a
-question below closes. STATUS.md (in 1-start) is the only other live document.
+question below closes. The other live documents are STATUS.md and PICTURE-CLIM-1508.md (in 1-start), and
+FIELD-STATES.md (in 3-fields).
 
 Codes in this document use the prefix `A`, for Path A: AC- (contract), AD- (decision), AQ- (open
 question). Their numbers belong to this document only. Section 11 maps them to the codes of
@@ -55,7 +56,7 @@ is an illustration of the target shape, not the complete solution.
 
 | Word | Meaning |
 |---|---|
-| Field | One sidebar control, and the URL parameter that carries its value: `ver`, `scen`, `th`, `freq`, `region`, and so on. The list lives in `lib/url-params/param-names.ts`. |
+| Field | One value the person can select, to choose the data or to change what the map displays, and the URL parameter that carries it: `ver`, `scen`, `th`, `freq`, `region`, `lat`, and so on. Most fields have a sidebar control. `lat`, `lng`, `zoom` and `avg` have none in the Map. The URL names live in `lib/url-params/param-names.ts`. The scope is AD-8. |
 | Climate variable | The data the map shows, such as "Wet Days". Its configuration (options, defaults, rules) comes from `config/` and WordPress. In code it is an instance of a class from `lib/climate-variable-base.ts` and its subclasses, reached with `useClimateVariable()`. |
 | Pick | A value the person explicitly chose for a field: in the sidebar, or through the URL they opened. |
 | Default | The value a field shows when nothing was picked. The climate variable decides it. |
@@ -160,8 +161,8 @@ and the steps are unclear."
 | Part | Owns | Does not own |
 |---|---|---|
 | Climate variable class | The options, the defaults, the validation rules for each field | The state of what is selected (the target state; see section 6) |
-| Layer 1: the slice `whatIsCurrentlySelectedByUser` | The values the person explicitly chose, in groups `global` (data fields) and `map` (map position, region) | Any fallback or default. Whether a field applies. |
-| Layer 2: one resolver per field | The resolved value, the options, and the view: `not-applicable`, `defaulted` or `selected` | Storage. It is computed (AD-6). |
+| Layer 1: the slice `whatIsCurrentlySelectedByUser` | The values the person explicitly chose, in groups `global` (data fields) and `map` (map position, region). Under AD-8 and AD-10, `map` also holds `avg` and the display fields `dataVal`, `clr`, `clrType`, `maskLowSkill`, `dataOpacity` and `labelOpacity`. The type at HEAD holds only `lat`, `lng`, `zoom` and `region` | Any fallback or default. Whether a field applies. |
+| Layer 2: one resolver per field | The resolved value, the options, and the view: `not-applicable`, `defaulted` or `selected`. That three-state view describes the `ver` code at HEAD. AD-7 changes it: the selection is kept apart from the field state, and disabled is one of the field states | Storage. It is computed (AD-6). |
 | Hook per field | Connecting layer 1 and the variable to the resolver, memoized | Logic. It only connects. |
 | Component | Rendering `value` and `options`; reporting the pick | Fallbacks, visibility rules |
 
@@ -248,7 +249,7 @@ const slice = createSlice({
 | The person picks a version, including a re-pick of the version already shown | set to the value |
 | The page opens with `?ver=cmip5` | set to `cmip5` at store start-up |
 | A Download step reset clears the version | cleared (`null`) |
-| The person switches variable | cleared when the new variable does not keep the picked version, by a `setClimateVariable` case in the slice (commit "CLIM-1508: Clear the version pick when the new variable does not keep it"). Other fields do not do this yet (see AQ-1 in section 7) |
+| The person switches variable | cleared when the new variable does not keep the picked version, by a `setClimateVariable` case in the slice (commit "CLIM-1508: SPIKE Path-A (1) Clear the version pick when the new variable does not keep it"). Other fields do not do this yet (see AQ-1 in section 7) |
 
 Why not a silent listener on `updateClimateVariable`: the URL load goes through `setClimateVariable`, and
 `setVersion` returns early (`context/climate-variable-provider.tsx`, about line 746) when the value equals
@@ -277,10 +278,13 @@ export function resolveVersionField(variable, picked): VersionFieldView {
 }
 ```
 
+Under AD-7 this view must change. It must keep the selection apart from the field state, and disabled
+must be one of the field states.
+
 Why `selected` compares with `getVersion()` (AD-3): the class still holds the version in effect, and the
 map reads it from there. If the resolver trusted the pick alone, the dropdown and the map could show
 different versions. One case: the person picks cmip5, switches to a Station variable (no versions), then
-switches back. The first build of the spike had exactly this bug, and this rule fixed it. The class has dropped the version, while layer 1 held cmip5. Under EDGE-2 layer 1 must not hold it: the pick is cleared when the field becomes absent, and it does not come back later. The commit "CLIM-1508: Clear the version pick when the new variable does not keep it" does this for `ver` (AQ-1). So for now, `selected`
+switches back. The first build of the spike had exactly this bug, and this rule fixed it. The class has dropped the version, while layer 1 held cmip5. Under EDGE-2 layer 1 must not hold it: the pick is cleared when the field becomes absent, and it does not come back later. The commit "CLIM-1508: SPIKE Path-A (1) Clear the version pick when the new variable does not keep it" does this for `ver` (AQ-1). So for now, `selected`
 means "picked by the person, and currently in effect", and the value shown always equals what the map uses.
 When the class stops holding the selection, the check becomes `options.includes(picked)` and the default
 becomes `options[0]`.
@@ -345,14 +349,25 @@ The component no longer computes a fallback. It keeps a defensive `return null` 
 | AD-2 | A URL value counts as a pick. `var` and `dataset` are mandatory. (AC-3, AC-4) | Renoir, 2026-12-04 |
 | AD-3 | During the transition, `selected` means "picked and in effect", so the control and the map never disagree. This is the display rule while the class still holds the value in effect. The target rule for the store stays EDGE-2 (see AQ-1). | Spike, 2026-12-04. Renoir to confirm |
 | AD-4 | `defaultValue` as a component prop was an illustration only. The component gets one resolved value. (AC-6) | Renoir, 2026-12-04. Renoir to confirm |
-| AD-5 | The class hierarchy is not reworked (OUT-1), and no URL parameter changes (OUT-5). The four-component first cut (`FrequencySelect`, `VersionsDropdown`, `InteractiveRegionSelect`, `ColourSchemeDropdown`) was relayed from Renoir on 2026-12-04; STATUS.md SQ-1 asks him to confirm the order. | Renoir, 2026-12-04, relayed |
+| AD-5 | The class hierarchy is not reworked (OUT-1), and no URL parameter changes (OUT-5). The four-component first cut (`FrequencySelect`, `VersionsDropdown`, `InteractiveRegionSelect`, `ColourSchemeDropdown`) was relayed from Renoir on 2026-12-04. STATUS.md SQ-1 was withdrawn on 2026-12-07, and the order now comes from step 1 of STATUS.md "Next step". | Renoir, 2026-12-04, relayed |
 | AD-6 | Path A computes layer 2 per field with a pure resolver; it is never stored. Closes AQ-4. | Spike, 2026-12-04. Renoir to confirm |
+| AD-7 | Each field has two separate parts. The selection holds only what the person picked. The field state holds whether the control is hidden, visible and disabled, or visible and enabled, plus the fallback value. Disabled is a state to support. The `ver` example of section 5 mixes them in one three-state view (`not-applicable`, `defaulted`, `selected`). AD-7 changes that. | Renoir, 2026-12-07 |
+| AD-8 | "Path A" names the way to implement, not a subset of fields. Its scope is every field the person can select, to choose the data or to change what the map displays. At the end of the ticket, every such field is described in `UserInterfaceVisibleGlobal` or `UserInterfaceVisibleMap`, with a clear way to read its control state and visibility, its fallback and its pick. `lat`, `lng`, `zoom` and `avg` are in scope, in the Map group. `period` is not a field: it is a legacy URL input that sets `dateRange`, and it is described under `dateRange`. | Renoir, 2026-12-07 |
+| AD-9 | Every field that has a control keeps its state and value: whether the person picked it or it is the default, and whether it is visible, like the other fields. This applies to `dataVal`, `clr`, `clrType`, `maskLowSkill`, `dataOpacity` and `labelOpacity`. | Renoir, 2026-12-07 |
+| AD-10 | The six fields of AD-9 go in the Map group (`UserInterfaceVisibleMap`), not Global. They are not about which data is displayed, but about how the map displays it. | Renoir, 2026-12-07 |
+
+Note on AD-10, not a decision: `dataVal` switches the shown values between `absolute` and `delta`, so it
+sits closest to the data side. The placement is Renoir's call, recorded as given.
+
+None of AD-7 to AD-10 changes how or where the existing checks are made. They give a simpler, uniform
+way to read the answers. FIELD-STATES.md (in 3-fields) lists, per field, where the code decides each
+answer today.
 
 ## 7. Open questions
 
 | Code | Question | Why it matters |
 |---|---|---|
-| AQ-1 | How and where does the store delete a pick that the current variable no longer accepts? | Decided (Renoir, 2026-12-05), matching EDGE-2 and REQ-8 step 4: the pick is cleared when the field becomes absent or its value invalid. It is dropped from the store, the selection slice included, and from the URL. It is not kept and not restored later. Keeping the pick is a bug, not a transition rule. Done for `ver`: the commit "CLIM-1508: Clear the version pick when the new variable does not keep it" adds a `setClimateVariable` case in the slice that clears `global.ver` when `payload.version` differs from the pick, with 7 tests. Still open: a URL `?var=<S2D>&ver=cmip5` lands unchecked in `_config.version` at load (Q-307), and the same clearing for the other fields is not done. A general deletion needs the class's `getVersions()`, because 44 of 58 configs carry no `versions` list. A reducer would have to import the class factory (`createClimateVariable` in the provider), or the deletion must run where the instance exists: a listener middleware, or the provider. A first attempt that read the config list was wrong and was removed. |
+| AQ-1 | How and where does the store delete a pick that the current variable no longer accepts? | Decided (Renoir, 2026-12-05), matching EDGE-2 and REQ-8 step 4: the pick is cleared when the field becomes absent or its value invalid. It is dropped from the store, the selection slice included, and from the URL. It is not kept and not restored later. Keeping the pick is a bug, not a transition rule. Done for `ver`: the commit "CLIM-1508: SPIKE Path-A (1) Clear the version pick when the new variable does not keep it" adds a `setClimateVariable` case in the slice that clears `global.ver` when `payload.version` differs from the pick, with 7 tests. Still open: a URL `?var=<S2D>&ver=cmip5` lands unchecked in `_config.version` at load (Q-307), and the same clearing for the other fields is not done. A general deletion needs the class's `getVersions()`, because 44 of 58 configs carry no `versions` list. A reducer would have to import the class factory (`createClimateVariable` in the provider), or the deletion must run where the instance exists: a listener middleware, or the provider. A first attempt that read the config list was wrong and was removed. |
 | AQ-2 | What shape does the pick action take for the other fields? | `userPickedField` only addresses `global` fields with a string value. It cannot reach `region` (in `map`), colour scheme (no slot yet), or an un-pick (needed by `cmp`). It also accepts `dataset`, which the `setDataset` listener already maintains. |
 | AQ-3 | Where is the pick recorded: in each control, or once in the setter? | Today a pick writes twice: `userPickedField` and `setVersion`. Another control of the same field (the Download step `components/download/ui/version-download-fields.tsx`) calls `setVersion` only. Recording the pick inside `setVersion`, before its early return, would cover every control. |
 | AQ-4 | Is layer 2 stored or computed? | Closed by AD-6. |
@@ -362,7 +377,7 @@ The component no longer computes a fallback. It keeps a defensive `return null` 
 | AQ-8 | The hook's name | `useFigureOutWhatUserHasSelected` names layer 1, but it returns layer 2. The spike uses one hook per field. |
 | AQ-9 | Does AC-3 hold across a reload? | Not yet. Today the URL writer (`addClimateVariableParamsToUrl`) writes any `version` stored in the config, and that includes a version carried over from the previous variable or derived from the scenario. After a reload, such a value reads as a pick. AC-3 holds across a reload only once the writer writes layer 1, or once nothing but picks reaches `_config.version`. A future writer that leaves out `defaulted` values would also drop carried-over values. Fixing this means writing layer 1 into the URL writer. Whether OUT-5 (no new parameter, no change of order) also covers the write rules is for Renoir; see STATUS.md SQ-6. |
 | AQ-10 | A keyboard re-pick of the shown value | `captureSelectionIntent` listens to `onPointerUp` only. When the person presses Enter on the value already shown, nothing records the pick. SCOPE-3 requires that keyboard use does not get worse. This spike does not make it worse, but it does not record that case either. |
-| AQ-11 | Tests for the slice | The resolver has 10 tests. The slice's `addCase` handlers and its URL initial state have none. |
+| AQ-11 | Tests for the slice | The resolver has 10 tests. The slice has 7, all for its `setClimateVariable` case (`features/what-is-currently-selected-by-user.test.ts`, added by the "(1)" commit). Its `setDataset`, `userPickedField` and `updateClimateVariable` cases and its URL initial state have no test of their own. |
 | AQ-12 | `var` and `dataset` at start-up | The slice's initial state sets `var: ''` and `dataset: ''`, while SELECTION-STORE-SHAPE.md says they are always present. |
 | AQ-13 | Sketch comments that no longer match | Three comments in `features/what-is-currently-selected-by-user.ts` no longer match the code: "never needs to know this slice exists" (VersionsDropdown now imports from it), "absent, never `null`" (the code uses `null`), and the `FieldView` sketch's `defaulted` without a value. |
 | AQ-14 | Small spike notes | J-5 to J-7 are defined in `workspace/1-start/PICTURE-CLIM-1508.md`. J-5: the action type prefix (`whatIsCurrentlySelectedByUser/`) differs from the slice name (`what-is-currently-selected-by-user`). J-6: a version picked in Download (which calls `setVersion` only) resolves as `defaulted`; the value is right. J-7: `VersionsDropdown` keeps `React.FC`, left as is under ADR-0002. |

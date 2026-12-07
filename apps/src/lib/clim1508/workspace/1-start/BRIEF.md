@@ -1,11 +1,25 @@
 Source: new, written 2026-12-04 from the documents of this folder.
-Snapshot date: 2026-12-04
+Snapshot date: 2026-12-04. Edited 2026-12-05 (the pruning rule) and 2026-12-07 (the read order, "Where the work stands").
 Trimmed: nothing (new document).
 
 # Brief for a session that takes the next field
 
 You move one more field of the Map sidebar to Path A, the way the version field (`ver`) was done. Then
 you report how far the design held. One field per session.
+
+## Where the work stands
+
+- **Check the working tree first.** The edits of 2026-12-07 to `README.md`, this brief, STATUS.md,
+  PATH-A.md and PICTURE-CLIM-1508.md, and the new `3-fields/FIELD-STATES.md`, may still be uncommitted.
+  Run `git status` before you rely on HEAD alone. Renoir commits them himself.
+- **The first step is the split, not a field.** It is step 1 of STATUS.md "Next step": split the work
+  into one ticket per field, ordered by the DEPENDS ON facts in FIELD-STATES.md, with `var` and `dataset`
+  last. Renoir chose to do this split with a ticket process kept outside this repository. He has not used
+  it before, so guide him one step at a time. The tickets point to this folder and never copy its facts.
+- **Ask Renoir early** where the ordered list of fields lives before it becomes tickets. The proposed
+  default is a plain ordered list in `workspace/`, for his review.
+- **Four questions per field.** Is it visible? Is it disabled? What is its fallback when nothing is set?
+  What did the person pick? FIELD-STATES.md answers them for every field, with a fifth column, DEPENDS ON.
 
 ## Renoir's direction (2026-12-04)
 
@@ -17,13 +31,20 @@ Keep the diff small: change only what ties the field's value and visibility to i
 
 ## Read, in this order
 
-1. `1-start/STATUS.md`: which field is next, its key trap, the open questions.
-2. `2-design/PATH-A.md`: the design, the worked example, and section 8 (the steps for the next field).
-3. `3-fields/FIELD-INVENTORY.md`: the entry of your field, all ten items.
-4. `4-boundaries/CONFIRMED-CODES.md`: the boundaries that bind.
-5. As needed: `2-design/GLOSSARY.md`, the other files of `3-fields/`, `4-boundaries/COMMENT-RULES.md`
+1. `README.md` of this folder (`lib/clim1508/README.md`): the entry point and the folder map.
+2. `1-start/STATUS.md`: where each field stands, its key trap, the open questions, the next step.
+3. `2-design/PATH-A.md`: the design, the worked example, and section 8 (the steps for the next field).
+4. `1-start/PICTURE-CLIM-1508.md`: the readable picture of the whole design.
+5. `3-fields/FIELD-STATES.md`: the field state of every field, read from the code.
+
+These four, after the README, are the only live documents. Every other document is a snapshot. Its
+first three lines say where it came from and what was cut.
+
+6. `3-fields/FIELD-INVENTORY.md`: the entry of your field, all ten items.
+7. `4-boundaries/CONFIRMED-CODES.md`: the boundaries that bind.
+8. As needed: `2-design/GLOSSARY.md`, the other files of `3-fields/`, `4-boundaries/COMMENT-RULES.md`
    and the two ADRs.
-6. In the code: `lib/clim1508/traces.ts`, the trace that touches your field.
+9. In the code: `lib/clim1508/traces.ts`, the trace that touches your field.
 
 ## Rules
 

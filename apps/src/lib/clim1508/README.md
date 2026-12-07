@@ -7,7 +7,10 @@ value, default and visibility. Instead:
 - **Layer 1**, the slice `whatIsCurrentlySelectedByUser`, holds only what the
   person explicitly picked. A value in the URL counts as a pick.
 - **Layer 2** is one pure resolver per field. It returns the value, the
-  options and the view: `not-applicable`, `defaulted` or `selected`.
+  options and the view: `not-applicable`, `defaulted` or `selected`. That
+  three-state view describes the `ver` code at HEAD. PATH-A AD-7 changes
+  it: the selection is kept apart from the field state, and disabled is
+  one of the field states.
 - A **hook per field** connects the two. The component renders
   `value={field.value}`, and the parent reads visibility from the view.
 
@@ -63,9 +66,14 @@ Elsewhere in the branch: `features/what-is-currently-selected-by-user.ts`
 - `URL-VOCABULARY.md`: the charter of `climate-variable-map.ts`.
 - `SELECTION-STORE-SHAPE.md`: Renoir's illustration of the slice shape.
 - `GLOSSARY.md`: the words used here, each with its code name.
+- `EDGE-FINDINGS.md`: the investigation of the EDGE situations and the
+  direction Renoir decided. A snapshot of 2026-12-04, rule applied
+  2026-12-05.
 
 `workspace/3-fields/`:
 
+- `FIELD-STATES.md`: every field in scope, with where the code decides its
+  visibility, disabled state, fallback and pick. Live.
 - `FIELD-INVENTORY.md`: every field, ten facts each, read at the '`CLIM-1508: SPIKE Path-A`' self-contained commit.
 - `DATA-DESCRIPTOR-FIELDS.md`: the eleven "what data" fields, Map and
   Download.
@@ -104,18 +112,27 @@ Elsewhere in the branch: `features/what-is-currently-selected-by-user.ts`
 
 ## Field status
 
-`ver` is done. `th` is the proposed next field; the order is open
-(STATUS.md, SQ-1). `lat`, `lng`, `zoom`, the opacities, `maskLowSkill`,
-`avg` and `period` are not Path A fields. STATUS.md has the table.
+`ver` is done. The order of the other fields comes from STATUS.md, "Next
+step": one ticket per field, ordered by the DEPENDS ON facts in
+FIELD-STATES.md. Every field the person can select is in scope (PATH-A
+AD-8). `lat`, `lng`, `zoom`, `avg`, `dataVal`, `clr`, `clrType`,
+`maskLowSkill`, `dataOpacity` and `labelOpacity` go in the Map group
+(PATH-A AD-8, AD-10). `period` is not a field. It is a legacy URL input
+that sets `dateRange`, and it is described under `dateRange`. STATUS.md
+has the table.
 
 ## Next step
 
-Renoir settles the order of the next fields. Then a session takes one field
-with `workspace/1-start/BRIEF.md`, and updates STATUS.md and PATH-A.md.
+Follow STATUS.md, "Next step". Step 1 splits the work into one ticket per
+field, ordered by the DEPENDS ON facts in FIELD-STATES.md, and Renoir
+reviews the split. Then a session takes one field
+with `workspace/1-start/BRIEF.md`, and updates the live documents: STATUS.md,
+PATH-A.md, PICTURE-CLIM-1508.md and FIELD-STATES.md.
 
 ## Rules for this folder
 
-- Only `STATUS.md`, `PATH-A.md` and `PICTURE-CLIM-1508.md` are live. Every
+- Only `STATUS.md`, `PATH-A.md`, `PICTURE-CLIM-1508.md` and `FIELD-STATES.md`
+  are live. Every
   other document is a snapshot of 2026-12-04; its first three lines say
   where it came from and what was cut.
 - No assistant configuration files, and no AI tool or vendor names.
@@ -126,6 +143,9 @@ with `workspace/1-start/BRIEF.md`, and updates STATUS.md and PATH-A.md.
   `CONFIRMED-CODES.md`.
 - Vault notes that were not copied are named in plain text, marked
   "(vault note, not copied)".
+- Notes about CLIM-1508 kept outside this folder describe earlier
+  iterations and other branches. This folder and the code at HEAD win over
+  them. Take a fact from them only after checking it against the code.
 
 ## Checks
 

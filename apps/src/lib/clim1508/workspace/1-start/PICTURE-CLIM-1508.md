@@ -1,7 +1,3 @@
-Source: written 2026-12-04 for the version field spike, then made live and aligned with PATH-A.md and STATUS.md the same day.
-Snapshot date: 2026-12-04
-Trimmed: nothing (live document).
-
 # CLIM-1508 Path A: the picture
 
 This is a live document, beside STATUS.md (in 1-start) and PATH-A.md (in 2-design). Update it at the
@@ -14,21 +10,25 @@ points to the document that holds it.
 
 ## 0. Where the work stands
 
-- Repo: from inside `~/code/ClimateData/` Home Repo, the folder `frontend/repo/`, branch
-  `CLIM-1508_Map-Selection-Store.KEEP_SPIKE_PATH-A`.
-- Commit: the '`CLIM-1508: SPIKE Path-A`' self-contained commit. It holds the version field and this
-  workspace folder. Refer to it by that name, not by its hash (STATUS.md).
-- Fields: `ver` (version) is done. It is the worked field. `th` (threshold) is the proposed next field.
-  The order of the next fields is open (STATUS.md SQ-1).
+- Repo: this repository, branch `CLIM-1508_Map-Selection-Store.KEEP_SPIKE_PATH-A`.
+- Commit: HEAD is "CLIM-1508: SPIKE Path-A (1) Clear the version pick when the new variable does not
+  keep it". An earlier commit is the '`CLIM-1508: SPIKE Path-A`' self-contained commit. It holds the
+  version field and this workspace folder. Refer to a commit by its subject, not by its hash (STATUS.md).
+- Fields: `ver` (version) is done. It is the worked field. The order of the next fields comes from
+  step 1 of STATUS.md "Next step". `th` (threshold) has its own investigation first, in step 2.
 - Checks: tsc shows only the 2 errors that were already there. Both are in
   `emission-scenarios-control.tsx`, Renoir's illustration of the component contract, which the spike
-  did not touch. vitest: 10 of 10 pass. eslint: no problems on the touched files. These checks ran
+  did not touch. vitest: 10 of 10 resolver tests passed. The 7 slice tests added by the "(1)" commit
+  have no recorded run in this file. eslint: no problems on the touched files. These checks ran
   directly on the host, not through `./dev.sh`. Nothing ran in a browser (PATH-A section 9).
 - Why version: it is the absent example of EDGE-1 (version does not apply to S2D). Its visibility rule
   today is simple: `getVersions().length > 0`. So the value and the visibility move together, and no
   other edge rule comes in.
 - The worked field is an illustration of the end-state shape for one field. It is not the complete
   solution.
+- PATH-A AD-7 changes that end-state shape. The view will keep the selection apart from the field
+  state: hidden, visible and disabled, or visible and enabled. The three-state view in sections 3 and 5
+  below is the code at HEAD.
 
 ## 1. The path of one pick
 
@@ -63,7 +63,7 @@ userPickedField({field:'ver'})   lazy initialState reads ?ver
 | The person picks a version, including a re-pick of the version shown | `userPickedField({ field: 'ver', value })`, a `createAction` defined outside the slice | set to the value |
 | The page loads with `?ver=` | none: a lazy `initialState` reads the URL once | set to the URL value |
 | The Download step reset clears `version` | `updateClimateVariable({ version: null })` | cleared |
-| The person switches variable | `setClimateVariable` case in the slice | cleared when `payload.version` differs from the pick (commit "CLIM-1508: Clear the version pick when the new variable does not keep it", J-2, PATH-A AQ-1). |
+| The person switches variable | `setClimateVariable` case in the slice | cleared when `payload.version` differs from the pick (commit "CLIM-1508: SPIKE Path-A (1) Clear the version pick when the new variable does not keep it", J-2, PATH-A AQ-1). |
 
 ## 3. The resolution, layer 2 (`lib/clim1508/resolve-version-field.ts`, a pure function with 10 tests)
 
@@ -132,8 +132,8 @@ Each call names its home in PATH-A, where its state is kept.
 - **J-2 EDGE-2 is not in layer 1.** EDGE-2 says a pick that is no longer valid falls back to the default.
   Here, the resolver applies it to what is shown (J-1), but layer 1 kept the old pick. That was a bug:
   the pick must be cleared when the field becomes absent or its value invalid, and it is not restored later
-  (Renoir, 2026-12-05). For `ver` it is fixed by the commit "CLIM-1508: Clear the version pick when the new
-  variable does not keep it". The other fields are not done. A first version
+  (Renoir, 2026-12-05). For `ver` it is fixed by the commit "CLIM-1508: SPIKE Path-A (1) Clear the version pick
+  when the new variable does not keep it". The other fields are not done. A first version
   deleted the pick when the person switched variable, by reading `payload.versions` in a reducer. A later
   check found it wrong: 44 of the 58 configs have no `versions` list, because their class supplies the
   list. So that version was removed. A correct deletion needs the class's `getVersions()`. A reducer can
@@ -162,7 +162,8 @@ Each call names its home in PATH-A, where its state is kept.
 
 ## 7. What this shows for the next fields
 
-`th` is the proposed next field (STATUS.md). The order of the fields after it is open (STATUS.md SQ-1).
+The order of the fields comes from step 1 of STATUS.md "Next step". `th` has its own investigation
+first, in step 2.
 The four-component first cut (`FrequencySelect`, `VersionsDropdown`, `InteractiveRegionSelect`,
 `ColourSchemeDropdown`) was relayed, and Renoir has not confirmed it yet (PATH-A AD-5).
 
@@ -206,8 +207,9 @@ The open state of the design, in short. Each item points to its home.
   allows that is open (STATUS.md SQ-6).
 - **The named selector is missing.** The convention is a named `select*` function in the slice file. The
   hook for `ver` still uses an inline selector. The fix is `selectPickedVersion` (PATH-A AQ-15).
-- **The slice has no tests.** Only the resolver has tests. The slice's `addCase` handlers and its initial
-  state from the URL have none (PATH-A AQ-11).
+- **The slice is only partly tested.** `features/what-is-currently-selected-by-user.test.ts` has 7 tests,
+  all for the `setClimateVariable` case. The `setDataset`, `userPickedField` and `updateClimateVariable`
+  cases and the initial state from the URL have no test of their own (PATH-A AQ-11).
 - **The recipe for the next field.** The steps are in PATH-A section 8. What a session needs before it
   starts `th` is in STATUS.md, "Before `th`". The done checks are in BRIEF.md.
 - **The manual checks on the Map.** Nothing has run in a browser yet. The checks still to do, and how to

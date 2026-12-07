@@ -17,11 +17,13 @@ points to the document that holds it.
   version field and this workspace folder. Refer to a commit by its subject, not by its hash (STATUS.md).
 - Fields: `ver` (version) is done. It is the worked field. The order of the next fields comes from
   step 1 of STATUS.md "Next step". `th` (threshold) has its own investigation first, in step 2.
-- Checks: tsc shows only the 2 errors that were already there. Both are in
+- Checks: ~~tsc~~ `./dev.sh typecheck-apps -- ./apps/src/components/sidebar-menu-items/emission-scenarios-control.tsx`
+  shows only the 2 errors that were already there. Both are in
   `emission-scenarios-control.tsx`, Renoir's illustration of the component contract, which the spike
   did not touch. vitest: 10 of 10 resolver tests passed. The 7 slice tests added by the "(1)" commit
   have no recorded run in this file. eslint: no problems on the touched files. These checks ran
   directly on the host, not through `./dev.sh`. Nothing ran in a browser (PATH-A section 9).
+- The word "spike" is mis-used, do not infer about its meaning and confirm with Renoir what it means to you so we can fix it.
 - Why version: it is the absent example of EDGE-1 (version does not apply to S2D). Its visibility rule
   today is simple: `getVersions().length > 0`. So the value and the visibility move together, and no
   other edge rule comes in.

@@ -121,8 +121,8 @@ In this order:
    FIELD-STATES.md (in 3-fields). `var` and `dataset` go last: a `var` switch runs every carry-over (the
    key trap above). Renoir reviews the split. He chose to do it with a ticket process kept outside this
    repository, which he has not used before: guide him one step at a time. The tickets point to this
-   folder and never copy its facts. Ask him early where the ordered list of fields lives before it
-   becomes tickets. The proposed default is a plain ordered list in `workspace/`, for his review.
+   folder and never copy its facts. The ordered list is `FIELD-ORDER.md` (in 1-start), a draft for his
+   review (Renoir, 2026-12-07).
 2. **Find out what `th` does.** Read in the code what the value of `th` is, and how it relates to the
    other fields. FIELD-STATES.md has its DEPENDS ON facts as a start. With that, Renoir decides about the
    URL validity of `th` (SQ-7, withdrawn, and Q-307).

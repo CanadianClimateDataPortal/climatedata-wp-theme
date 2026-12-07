@@ -57,6 +57,8 @@ Elsewhere in the branch: `features/what-is-currently-selected-by-user.ts`
 
 - `STATUS.md`: field status, open questions, next step. Live.
 - `BRIEF.md`: the brief for a field session.
+- `FIELD-ORDER.md`: the order of the per-field tickets, from the DEPENDS ON
+  facts in FIELD-STATES.md. A draft for Renoir's review.
 - `PICTURE-CLIM-1508.md`: the readable picture of the whole design, with
   what is still open. Live.
 

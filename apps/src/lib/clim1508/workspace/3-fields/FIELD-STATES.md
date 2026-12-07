@@ -381,8 +381,8 @@ Control: `MapColorsDropdown` (`components/sidebar-menu-items/map-colors-dropdown
   only with no custom schemes and with the legend colours loaded. Inferred, not run: otherwise no option
   matches.
 - PICKED: `data.colourScheme`.
-- DEPENDS ON: `var` (`colourSchemeOfferedBy`). The options depend on `map.legendData`, fetched from
-  `getLayerValue` (`hooks/use-color-map.ts`).
+- DEPENDS ON: `var` (`colourSchemeOfferedBy`). The options depend on `map.legendData`, fetched for the
+  layer `getLayerValue` builds from `ver`, `th`, `freq`, `scen` and `dataVal` (`hooks/use-color-map.ts`).
 
 ### `clrType`
 

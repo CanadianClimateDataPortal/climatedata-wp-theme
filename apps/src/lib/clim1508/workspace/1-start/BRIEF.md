@@ -2,10 +2,11 @@ Source: new, written 2026-12-04 from the documents of this folder.
 Snapshot date: 2026-12-04. Edited 2026-12-05 (the pruning rule) and 2026-12-07 (the read order, "Where the work stands").
 Trimmed: nothing (new document).
 
-# Brief for a session that takes the next field
+# Brief for a session that takes the next ticket
 
-You move one more field of the Map sidebar to Path A, the way the version field (`ver`) was done. Then
-you report how far the design held. One field per session.
+The work is split into small tickets, by analysis and by the DEPENDS ON facts in FIELD-STATES.md.
+A session takes one ticket. A ticket that moves a field to Path A does it the way the version field
+(`ver`) was done, then reports how far the design held.
 
 ## Where the work stands
 
@@ -19,7 +20,7 @@ you report how far the design held. One field per session.
 - **Ask Renoir early** where the ordered list of fields lives before it becomes tickets. The proposed
   default is a plain ordered list in `workspace/`, for his review.
 - **Four questions per field.** Is it visible? Is it disabled? What is its fallback when nothing is set?
-  What did the person pick? FIELD-STATES.md answers them for every field, with a fifth column, DEPENDS ON.
+  What did the person pick? FIELD-STATES.md answers them for every field, and adds DEPENDS ON under each field.
 
 ## Renoir's direction (2026-12-04)
 

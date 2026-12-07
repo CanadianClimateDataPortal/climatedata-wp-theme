@@ -11,8 +11,9 @@ points to the document that holds it.
 ## 0. Where the work stands
 
 - Repo: this repository, branch `CLIM-1508_Map-Selection-Store.KEEP_SPIKE_PATH-A`.
-- Commit: HEAD is "CLIM-1508: SPIKE Path-A (1) Clear the version pick when the new variable does not
-  keep it". An earlier commit is the '`CLIM-1508: SPIKE Path-A`' self-contained commit. It holds the
+- Commit: the code of the version field ends with "CLIM-1508: SPIKE Path-A (1) Clear the version pick
+  when the new variable does not keep it". Later commits on the branch change documents only. Read
+  `git log` for HEAD. An earlier commit is the '`CLIM-1508: SPIKE Path-A`' self-contained commit. It holds the
   version field and this workspace folder. Refer to a commit by its subject, not by its hash (STATUS.md).
 - Fields: `ver` (version) is done. It is the worked field. The order of the next fields comes from
   step 1 of STATUS.md "Next step". `th` (threshold) has its own investigation first, in step 2.

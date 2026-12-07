@@ -8,7 +8,7 @@ This is a live document. Update it at the end of every session. The other live d
 (in 2-design), PICTURE-CLIM-1508.md (in 1-start) and FIELD-STATES.md (in 3-fields). Everything else in
 this folder is a snapshot.
 
-Branch: `CLIM-1508_Map-Selection-Store.KEEP_SPIKE_PATH-A`, which starts from `CLIM-1508_Map-Selection-Store.KEEP_RENOIRS_BASE`. Last commit: "CLIM-1508: SPIKE Path-A (1) Clear the version pick when the new variable does not keep it".
+Branch: `CLIM-1508_Map-Selection-Store.KEEP_SPIKE_PATH-A`, which starts from `CLIM-1508_Map-Selection-Store.KEEP_RENOIRS_BASE`. Last code commit: "CLIM-1508: SPIKE Path-A (1) Clear the version pick when the new variable does not keep it". Later commits change documents only. Read `git log` for HEAD.
 An earlier commit is the '`CLIM-1508: SPIKE Path-A`' self-contained commit (the version field and this folder, full subject
 "CLIM-1508: SPIKE Path-A selection store, version field and workspace"). Renoir pushes the branch to the private `binscratch` remote.
 Refer to a commit by its subject, not by its hash.
@@ -126,8 +126,14 @@ In this order:
 2. **Find out what `th` does.** Read in the code what the value of `th` is, and how it relates to the
    other fields. FIELD-STATES.md has its DEPENDS ON facts as a start. With that, Renoir decides about the
    URL validity of `th` (SQ-7, withdrawn, and Q-307).
-3. **Design the folder layout under `workspace/`.** Make the modules and how they relate easy to see.
-   Renoir wants this before the files grow.
+3. **Design the module layout.** Make the modules and how they relate easy to see.
+   Renoir wants this before the files grow. Direction (Renoir, 2026-12-07): the code that reaches
+   the pull request is organized in modules that document themselves. The markdown in this folder
+   does not reach the pull request, and the folder structure will not stay as it is. The logic
+   lives in plain functions tested with vitest first, and is mounted in React afterward, because
+   the project has no React component tests. Each module is a folder, with subfolders where they
+   help: its files, a barrel `index.ts`, and a `README.md` that says what is inside and what it
+   does, with enough context and no more. The aim is code that looks orderly to a new reader.
 
 Then a session takes one field with BRIEF.md and the pattern of PATH-A section 8, and updates this table
 and PATH-A.md at the end.

@@ -315,6 +315,30 @@ const MapContainer = (
 				<LowSkillLayer pane="aboveRaster"/>
 			)}
 
+			<WMSTileLayer
+				url={`${GEOSERVER_BASE_URL}/geoserver/wms`}
+				layers={LAYER_KEYS.boundaries}
+				params={WMS_PARAMS.boundaries}
+				format="image/png"
+				transparent={true}
+				version="1.1.1"
+				pane="aboveGrid"
+				opacity={1.0}
+				bounds={CANADA_BOUNDS}
+			/>
+
+			<WMSTileLayer
+				url={`${GEOSERVER_BASE_URL}/geoserver/wms`}
+				layers={LAYER_KEYS.hydrography}
+				params={WMS_PARAMS.hydrography}
+				format="image/png"
+				transparent={true}
+				version="1.1.1"
+				pane="aboveGrid"
+				opacity={1.0}
+				bounds={CANADA_BOUNDS}
+			/>
+
 			{/* Landmass layer for marine data, with transparent oceans */}
 			{showLandmassMask && (
 				<WMSTileLayer

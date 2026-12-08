@@ -62,7 +62,9 @@ export const MAP_CONFIG = {
 
 // Layer keys for WMS services
 export const LAYER_KEYS = {
-	landmass: "CDC:landmass"
+	landmass: 'CDC:landmass',
+	hydrography: 'CDC:lakes-10m-naturalearth-canada-usa-extended',
+	boundaries: 'CDC:canada-boundaries',
 };
 
 // SLD definitions to style WMS landmass layer for sea level
@@ -98,6 +100,23 @@ export const SLD_STYLES = {
 </sld:StyledLayerDescriptor>`
 };
 
-export const WMS_PARAMS: { landmass: WmsParam } = {
-	landmass: { SLD_BODY: SLD_STYLES.landmass, layers: '' }
+type WmsParamsMap = {
+	landmass: WmsParam;
+	hydrography:WmsParam;
+	boundaries: WmsParam;
+};
+
+export const WMS_PARAMS: WmsParamsMap = {
+	landmass: {
+		SLD_BODY: SLD_STYLES.landmass,
+		layers: '',
+	},
+	hydrography: {
+		SLD_BODY: SLD_STYLES.landmass,
+		layers: '',
+	},
+	boundaries: {
+		SLD_BODY: SLD_STYLES.landmass,
+		layers: '',
+	},
 };

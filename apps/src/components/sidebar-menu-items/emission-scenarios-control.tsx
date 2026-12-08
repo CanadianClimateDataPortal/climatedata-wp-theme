@@ -16,6 +16,8 @@ import Dropdown from '@/components/ui/dropdown';
 import { useAppDispatch } from '@/app/hooks';
 import { clearTransformedLegendEntry } from '@/features/map/map-slice';
 
+import { ClimateDataDataSelectorUrlSearchParams } from '@/lib/clim1508';
+
 // other
 import appConfig from "@/config/app.config";
 
@@ -29,6 +31,34 @@ const EmissionScenariosTooltip = () => (
 const EmissionScenariosControl: React.FC = () => {
 	const { climateVariable, setScenario, setScenarioCompare, setScenarioCompareTo } = useClimateVariable();
 	const dispatch = useAppDispatch();
+
+	const paramsExample = ClimateDataDataSelectorUrlSearchParams.fromUrl(new URL(window.location.href));
+	const currentlyInUrl = paramsExample?.toObject();
+	const scen = 'ssp370';
+	// const { scen, var, th, dataset, ver, } = useFigureOutWhatUserHasSelected()
+
+	console.log('RBx 4\tEmissionScenariosControl climateVariable → URL params', currentlyInUrl);
+	/*
+RBx 4 `paramsExample.toObject()` looks like:
+
+**`?var=allowance&th=allowance`**:
+
+```json
+{
+  "id": "wet_days",
+  "threshold": "r1mm",
+  "scenario": "ssp245",
+  "dateRange": [
+    "2040",
+    "2070"
+  ],
+  "forecastType": "expected",
+  "forecastDisplay": "forecast",
+  "interactiveRegion": "gridded_data",
+  "version": "cmip6"
+}
+```
+	*/
 
 	const scenarioOptions = appConfig.scenarios.filter((scenario) =>
 		climateVariable?.getScenarios()?.includes(scenario.value)
@@ -57,7 +87,8 @@ const EmissionScenariosControl: React.FC = () => {
 					options={scenarioOptions.filter(
 						(option) => option.value !== climateVariable?.getScenarioCompareTo()
 					) ?? []}
-					value={climateVariable?.getScenario() ?? undefined}
+					defaultValue={climateVariable?.getScenario() ?? undefined}
+					value={paramsExample?.toObject()?.scenario}
 					onChange={setScenario}
 				/>
 

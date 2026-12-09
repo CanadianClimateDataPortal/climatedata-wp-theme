@@ -28,6 +28,7 @@ import LocationInfoPanel from '@/components/map-info/location-info-panel';
 
 import { useAppSelector } from '@/app/hooks';
 import { useClimateVariable } from '@/hooks/use-climate-variable';
+import { useS2D } from '@/hooks/use-s2d';
 import { useAnimatedPanel } from '@/hooks/use-animated-panel';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useLeafletSyncContainerClassName } from '@/hooks/use-leaflet-sync-container-class-name';
@@ -41,7 +42,6 @@ import { SelectedLocationInfo, Station } from '@/types/types';
 import { InteractiveRegionOption } from '@/types/climate-variable-interface';
 import MarineClimateVariable from '@/lib/marine-climate-variable';
 import LowSkillLayer from '@/components/map-layers/low-skill-layer';
-import S2DClimateVariable from '@/lib/s2d-climate-variable';
 
 import appConfig from '@/config/app.config';
 import {
@@ -96,6 +96,8 @@ const MapContainer = (
 		layerRef,
 	} = props;
 
+	const { isS2DVariable } = useS2D();
+
 	const [locationModalContent, setLocationModalContent] = useState<React.ReactNode>(null);
 	const [selectedStation, setSelectedStation] = useState<Station | null>(null);
 
@@ -116,7 +118,24 @@ const MapContainer = (
 	const showComparisonMap = !!(climateVariable?.getScenarioCompare() && climateVariable?.getScenarioCompareTo());
 
 	const showLandmassMask = climateVariable && climateVariable instanceof MarineClimateVariable;
-	const showLowSkillLayer = climateVariable && climateVariable instanceof S2DClimateVariable;
+	const showLowSkillLayer = isS2DVariable;
+
+	const thisConditionNeedsImprovement = climateVariable &&
+		(
+			isS2DVariable // 2 variables
+			||
+			climateVariable.getClass() === 'RasterAnalyzeClimateVariable' // 17 variables
+			||
+		 	climateVariable.getClass() === 'RasterPrecalculatedClimateVariable' // 25 variables
+		);
+	const showHydrographyLayer = thisConditionNeedsImprovement;
+	const showBoundsLayer = thisConditionNeedsImprovement;
+
+	console.debug('showHydrographyLayer || showBoundsLayer', {
+		'climateVariable.getClass()': climateVariable?.getClass(),
+		isS2DVariable,
+		outcome: thisConditionNeedsImprovement,
+	});
 
 	const scenarioLabel = appConfig.scenarios.find(item => item.value === scenario)?.label ?? scenario;
 
@@ -321,30 +340,34 @@ const MapContainer = (
 				<LowSkillLayer pane="aboveRaster"/>
 			)}
 
-			<WMSTileLayer
-				url={`${GEOSERVER_BASE_URL}/geoserver/wms`}
-				layers={LAYER_KEYS.boundaries}
-				params={WMS_PARAMS.boundaries}
-				format="image/png"
-				transparent={true}
-				version="1.1.1"
-				pane="aboveGrid"
-				opacity={0.8}
-				bounds={CANADA_BOUNDS}
-			/>
+			{showBoundsLayer && (
+				<WMSTileLayer
+					url={`${GEOSERVER_BASE_URL}/geoserver/wms`}
+					layers={LAYER_KEYS.boundaries}
+					params={WMS_PARAMS.boundaries}
+					format="image/png"
+					transparent={true}
+					version="1.1.1"
+					pane="aboveGrid"
+					opacity={0.8}
+					bounds={CANADA_BOUNDS}
+				/>
+			)}
 
-			<WMSTileLayer
-				url={`${GEOSERVER_BASE_URL}/geoserver/wms`}
-				layers={LAYER_KEYS.hydrography}
-				params={WMS_PARAMS.hydrography}
-				format="image/png"
-				transparent={true}
-				version="1.1.1"
-				pane="basemap"
-				opacity={0.4}
-				className="z-100"
-				bounds={CANADA_BOUNDS}
-			/>
+			{showHydrographyLayer && (
+				<WMSTileLayer
+					url={`${GEOSERVER_BASE_URL}/geoserver/wms`}
+					layers={LAYER_KEYS.hydrography}
+					params={WMS_PARAMS.hydrography}
+					format="image/png"
+					transparent={true}
+					version="1.1.1"
+					pane="basemap"
+					opacity={0.4}
+					className="z-100"
+					bounds={CANADA_BOUNDS}
+				/>
+			)}
 
 			{/* Landmass layer for marine data, with transparent oceans */}
 			{showLandmassMask && (

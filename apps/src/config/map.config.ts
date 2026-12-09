@@ -1,7 +1,7 @@
 import L from 'leaflet';
 import type {
 	LatLngTuple,
-	LatLngBoundsExpression,
+	LatLngBounds,
 	MapOptions,
 } from 'leaflet';
 
@@ -15,8 +15,8 @@ interface OwnMapConfigType {
 	labelsTileUrl: string;
 	landmassFilter: string;
 	defaultOpacity: number;
-	worldBounds: LatLngBoundsExpression;
-	bounds: LatLngBoundsExpression;
+	worldBounds: LatLngBounds;
+	bounds: LatLngBounds;
 }
 
 export type MapStateOptions =

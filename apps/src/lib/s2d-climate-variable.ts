@@ -12,7 +12,7 @@ import {
 } from '@/types/climate-variable-interface';
 import LocationModalS2D from '@/components/map-layers/location-modal-s2d';
 import RasterPrecalculatedClimateVariable from '@/lib/raster-precalculated-climate-variable';
-import { WMSParams } from '@/types/types';
+import { WMSTileLayerOptions as WMSParams } from '@/types/types';
 import { formatUTCDate, utc } from '@/lib/utils';
 import {
 	postDownloadToBlobObjectURL,

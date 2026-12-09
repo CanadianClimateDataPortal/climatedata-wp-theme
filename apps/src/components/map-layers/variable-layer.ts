@@ -6,7 +6,7 @@ import SectionContext from '@/context/section-provider';
 import { CANADA_BOUNDS, DEFAULT_COLOUR_SCHEMES, GEOSERVER_BASE_URL, OWS_FORMAT } from '@/lib/constants';
 import { useClimateVariable } from '@/hooks/use-climate-variable';
 import { ColourType, InteractiveRegionOption } from '@/types/climate-variable-interface';
-import { WMSParams } from '@/types/types';
+import { WMSTileLayerOptions as WMSParams } from '@/types/types';
 import { useColorMap } from '@/hooks/use-color-map';
 
 type VariableLayerProps = {

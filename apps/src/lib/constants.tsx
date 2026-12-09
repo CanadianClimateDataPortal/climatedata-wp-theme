@@ -1,4 +1,3 @@
-import type { LatLngBounds, LatLngExpression } from 'leaflet';
 import L from 'leaflet';
 import { ColourScheme, ColourSchemeType, DatasetKey } from '@/types/types';
 import { MAP_CONFIG } from '@/config/map.config';
@@ -20,8 +19,8 @@ export const SIDEBAR_KEYBOARD_SHORTCUT = 'b';
 
 export const GEOSERVER_BASE_URL: string = window.DATA_URL;
 // Using values from map.config.ts
-export const CANADA_CENTER: LatLngExpression = MAP_CONFIG.center;
-export const CANADA_BOUNDS: LatLngBounds = MAP_CONFIG.bounds;
+export const CANADA_CENTER = MAP_CONFIG.center;
+export const CANADA_BOUNDS = MAP_CONFIG.bounds;
 
 export const DEFAULT_ZOOM: number = MAP_CONFIG.zoom;
 export const DEFAULT_MIN_ZOOM: number = MAP_CONFIG.minZoom;

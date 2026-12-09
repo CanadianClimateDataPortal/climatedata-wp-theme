@@ -11,7 +11,6 @@ import {
 	TileLayer,
 	WMSTileLayer,
 } from 'react-leaflet';
-import { LAYER_KEYS, MAP_CONFIG, WMS_PARAMS } from '@/config/map.config';
 import 'leaflet.vectorgrid';
 import L from 'leaflet';
 
@@ -35,14 +34,7 @@ import { useLeafletSyncContainerClassName } from '@/hooks/use-leaflet-sync-conta
 import { generateChartData } from '@/services/services';
 import { cn, getDefaultFrequency, remToPx } from '@/lib/utils';
 import SectionContext from '@/context/section-provider';
-import appConfig from '@/config/app.config';
-import {
-	CANADA_BOUNDS,
-	DEFAULT_MAX_ZOOM,
-	DEFAULT_MIN_ZOOM,
-	GEOSERVER_BASE_URL,
-	SIDEBAR_WIDTH,
-} from '@/lib/constants';
+
 import { LOCATION_MODAL_POSITION_CLASS_NAMES } from '@/lib/location-modal-class-names';
 import { LocationModalContent } from '@/components/map-layers/location-modal-content';
 import { SelectedLocationInfo, Station } from '@/types/types';
@@ -50,6 +42,20 @@ import { InteractiveRegionOption } from '@/types/climate-variable-interface';
 import MarineClimateVariable from '@/lib/marine-climate-variable';
 import LowSkillLayer from '@/components/map-layers/low-skill-layer';
 import S2DClimateVariable from '@/lib/s2d-climate-variable';
+
+import appConfig from '@/config/app.config';
+import {
+	GEOSERVER_BASE_URL,
+	SIDEBAR_WIDTH,
+} from '@/lib/constants';
+import {
+	CANADA_BOUNDS,
+	DEFAULT_MAX_ZOOM,
+	DEFAULT_MIN_ZOOM,
+	LAYER_KEYS,
+	MAP_CONFIG,
+	WMS_PARAMS,
+} from '@/config/map.config';
 
 interface MapContainerProps {
 	onMapReady: (map: L.Map) => void;
@@ -323,7 +329,7 @@ const MapContainer = (
 				transparent={true}
 				version="1.1.1"
 				pane="aboveGrid"
-				opacity={1.0}
+				opacity={0.8}
 				bounds={CANADA_BOUNDS}
 			/>
 
@@ -334,8 +340,9 @@ const MapContainer = (
 				format="image/png"
 				transparent={true}
 				version="1.1.1"
-				pane="aboveGrid"
-				opacity={1.0}
+				pane="basemap"
+				opacity={0.4}
+				className="z-100"
 				bounds={CANADA_BOUNDS}
 			/>
 

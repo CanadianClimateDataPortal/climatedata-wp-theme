@@ -5,6 +5,7 @@ import {
 	ClimateVariableInterface,
 	ColourType,
 	CustomColourSchemes,
+	DatasetName,
 	DateRangeConfig,
 	DownloadFile,
 	DownloadType,
@@ -111,6 +112,10 @@ class ClimateVariableBase implements ClimateVariableInterface {
 
 	constructor(config: ClimateVariableConfigInterface) {
 		this._config = config;
+	}
+
+	get DATASET_NAME(): DatasetName {
+		return this._config.datasetId;
 	}
 
 	getConfig(): ClimateVariableConfigInterface {

@@ -8,6 +8,7 @@ import {
 	FrequencyType,
 	InteractiveRegionDisplay,
 	InteractiveRegionOption,
+	DatasetNames,
 } from '@/types/climate-variable-interface';
 import { MapDisplayType } from '@/types/types';
 import { GridTypes } from '@/lib/vocabulary';
@@ -16,6 +17,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Test variable */
 	{
 		id: "test_variable",
+		datasetId: DatasetNames.SDGCP,
 		class: "ClimateVariableBase",
 		versions: [
 			"cmip6",
@@ -121,6 +123,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Hottest Day */
 	{
 		id: "hottest_day",
+		datasetId: DatasetNames.SDGCP,
 		class: "RasterPrecalculatedClimateVariable",
 		threshold: "tx_max",
 		unit: "degC",
@@ -142,6 +145,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Coldest Day */
 	{
 		id: "coldest_day",
+		datasetId: DatasetNames.SDGCP,
 		class: "RasterPrecalculatedClimateVariable",
 		threshold: "tn_min",
 		unit: "degC",
@@ -163,6 +167,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Cumulative degree-days above 0°C */
 	{
 		id: "cumulative_degree_days_above_0",
+		datasetId: DatasetNames.SDGCP,
 		class: "RasterPrecalculatedClimateVariable",
 		threshold: "gddgrow_0",
 		unit: "degree_days",
@@ -181,6 +186,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Maximum 5-Day Precipitation */
 	{
 		id: "max_5d_total_precipitation",
+		datasetId: DatasetNames.SDGCP,
 		class: "RasterPrecalculatedClimateVariable",
 		threshold: "rx5day",
 		unit: "mm",
@@ -200,6 +206,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Number of Periods with more than 5 Consecutive Dry Days */
 	{
 		id: "periods_more_5_consecutive_dry_days",
+		datasetId: DatasetNames.SDGCP,
 		class: "RasterPrecalculatedClimateVariable",
 		threshold: "nr_cdd",
 		unit: "periods",
@@ -218,6 +225,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Ice Days */
 	{
 		id: "ice_days",
+		datasetId: DatasetNames.SDGCP,
 		class: "RasterPrecalculatedClimateVariable",
 		threshold: "ice_days",
 		unit: "days",
@@ -240,6 +248,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** First fall frost */
 	{
 		id: "first_fall_frost",
+		datasetId: DatasetNames.SDGCP,
 		class: "RasterPrecalculatedClimateVariable",
 		threshold: "first_fall_frost",
 		legendConfigs: {
@@ -262,6 +271,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Frost Days */
 	{
 		id: "frost_days",
+		datasetId: DatasetNames.SDGCP,
 		class: "RasterPrecalculatedClimateVariable",
 		threshold: "frost_days",
 		legendConfigs: {
@@ -284,6 +294,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Frost free season */
 	{
 		id: "frost_free_season",
+		datasetId: DatasetNames.SDGCP,
 		class: "RasterPrecalculatedClimateVariable",
 		threshold: "frost_free_season",
 		legendConfigs: {
@@ -306,6 +317,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Growing Degree Days (5°C) */
 	{
 		id: "growing_degree_days_5",
+		datasetId: DatasetNames.SDGCP,
 		class: "RasterPrecalculatedClimateVariable",
 		threshold: "gddgrow_5",
 		unit: "degree_days",
@@ -327,6 +339,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Last spring frost */
 	{
 		id: "last_spring_frost",
+		datasetId: DatasetNames.SDGCP,
 		class: "RasterPrecalculatedClimateVariable",
 		threshold: "last_spring_frost",
 		legendConfigs: {
@@ -349,6 +362,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Maximum 1-Day Total Precipitation */
 	{
 		id: "max_1d_total_precipitation",
+		datasetId: DatasetNames.SDGCP,
 		finch: "pr",
 		class: "RasterPrecalculatedClimateVariable",
 		threshold: "rx1day",
@@ -375,6 +389,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Mean Temperature */
 	{
 		id: "mean_temp",
+		datasetId: DatasetNames.SDGCP,
 		class: "RasterPrecalculatedClimateVariable",
 		threshold: "tg_mean",
 		legendConfigs: {
@@ -402,6 +417,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Days with Humidex above threshold */
 	{
 		id: "days_humidex_above_threshold",
+		datasetId: DatasetNames.SDGCP,
 		class: "RasterAnalyzeClimateVariable",
 		finch: "hxmax_days_above",
 		versions: [ "cmip6" ],
@@ -482,6 +498,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** All CanDCS variables */
 	{
 		id: "all_candcs_variables",
+		datasetId: DatasetNames.TODO,
 		class: "RasterPrecalculatedClimateVariable",
 		threshold: "all",
 		frequencyConfig: {
@@ -494,6 +511,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Building Climate Zones */
 	{
 		id: "building_climate_zones",
+		datasetId: DatasetNames.SDGCP,
 		class: "RasterPrecalculatedClimateVariable",
 		threshold: "hddheat_18",
 		layerStyles: "CDC:building_climate_zones",
@@ -534,6 +552,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Maximum Temperature */
 	{
 		id: "maximum_temperature",
+		datasetId: DatasetNames.SDGCP,
 		finch: "tasmax",
 		class: "RasterPrecalculatedWithDailyFormatsClimateVariable",
 		threshold: "tx_mean",
@@ -563,6 +582,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Minimum Temperature */
 	{
 		id: "minimum_temperature",
+		datasetId: DatasetNames.SDGCP,
 		finch: "tasmin",
 		class: "RasterPrecalculatedWithDailyFormatsClimateVariable",
 		threshold: "tn_mean",
@@ -592,6 +612,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Standardized precipitation evapotranspiration index (12-months) */
 	{
 		id: "spei_12",
+		datasetId: DatasetNames.SDGCP,
 		class: "RasterPrecalculatedClimateVariable",
 		threshold: "spei_12m",
 		versions: [ "cmip5" ],
@@ -619,6 +640,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Standardized precipitation evapotranspiration index (3-months) */
 	{
 		id: "spei_3",
+		datasetId: DatasetNames.SDGCP,
 		class: "RasterPrecalculatedClimateVariable",
 		threshold: "spei_3m",
 		versions: [ "cmip5" ],
@@ -646,6 +668,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Total Precipitation */
 	{
 		id: "total_precipitation",
+		datasetId: DatasetNames.SDGCP,
 		class: "RasterPrecalculatedWithDailyFormatsClimateVariable",
 		finch: "pr",
 		threshold: "prcptot",
@@ -673,6 +696,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Average 'Wet Day' Precipitation Intensity */
 	{
 		id: "average_wet_day_precipitation_intensity",
+		datasetId: DatasetNames.TODO,
 		finch: "sdii",
 		class: "RasterAnalyzeClimateVariable",
 		hasDelta: false,
@@ -704,6 +728,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Cold Spell Days */
 	{
 		id: "cold_spell_days",
+		datasetId: DatasetNames.TODO,
 		finch: "cold_spell_days",
 		class: "RasterAnalyzeClimateVariable",
 		hasDelta: false,
@@ -746,6 +771,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Cooling Degree Days */
 	{
 		id: "cooling_degree_days",
+		datasetId: DatasetNames.SDGCP,
 		finch: "cooling_degree_days",
 		class: "RasterAnalyzeClimateVariable",
 		threshold: "cddcold_18",
@@ -795,6 +821,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Days above Tmax */
 	{
 		id: "days_above_tmax",
+		datasetId: DatasetNames.SDGCP,
 		finch: "tx_days_above",
 		class: "RasterAnalyzeClimateVariable",
 		legendConfigs: {
@@ -863,6 +890,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Days above Tmax and Tmin */
 	{
 		id: "days_above_tmax_and_tmin",
+		datasetId: DatasetNames.TODO,
 		finch: "tx_tn_days_above",
 		class: "RasterAnalyzeClimateVariable",
 		hasDelta: false,
@@ -908,6 +936,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Days below Tmin*/
 	{
 		id: "days_below_tmin",
+		datasetId: DatasetNames.SDGCP,
 		finch: "tn_days_below",
 		class: "RasterAnalyzeClimateVariable",
 		legendConfigs: {
@@ -961,6 +990,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Degree days exceedance date */
 	{
 		id: "degree_days_exceedance_date",
+		datasetId: DatasetNames.TODO,
 		finch: "degree_days_exceedance_date",
 		class: "RasterAnalyzeClimateVariable",
 		hasDelta: false,
@@ -1037,6 +1067,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Freeze-Thaw Cycles */
 	{
 		id: "freeze_thaw_cycles",
+		datasetId: DatasetNames.SDGCP,
 		finch: "dlyfrzthw",
 		class: "RasterAnalyzeClimateVariable",
 		threshold: "dlyfrzthw_tx0_tn-1",
@@ -1101,6 +1132,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Heat Wave Frequency */
 	{
 		id: "heat_wave_frequency",
+		datasetId: DatasetNames.TODO,
 		finch: "heat_wave_frequency",
 		class: "RasterAnalyzeClimateVariable",
 		hasDelta: false,
@@ -1153,6 +1185,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Heat Wave Index */
 	{
 		id: "heat_wave_index",
+		datasetId: DatasetNames.TODO,
 		finch: "heat_wave_index",
 		class: "RasterAnalyzeClimateVariable",
 		hasDelta: false,
@@ -1195,6 +1228,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Heat Wave Total Duration */
 	{
 		id: "heat_wave_total_duration",
+		datasetId: DatasetNames.TODO,
 		finch: "heat_wave_total_length",
 		class: "RasterAnalyzeClimateVariable",
 		hasDelta: false,
@@ -1247,6 +1281,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Heating Degree Days */
 	{
 		id: "heating_degree_days",
+		datasetId: DatasetNames.SDGCP,
 		finch: "heating_degree_days",
 		class: "RasterAnalyzeClimateVariable",
 		threshold: "hddheat_18",
@@ -1294,6 +1329,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Maximum Consecutive Dry Days */
 	{
 		id: "maximum_consecutive_dry_days",
+		datasetId: DatasetNames.SDGCP,
 		finch: "cdd",
 		class: "RasterAnalyzeClimateVariable",
 		threshold: "cdd",
@@ -1343,6 +1379,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Maximum Consecutive Wet Days */
 	{
 		id: "maximum_consecutive_wet_days",
+		datasetId: DatasetNames.TODO,
 		finch: "cwd",
 		class: "RasterAnalyzeClimateVariable",
 		hasDelta: false,
@@ -1374,6 +1411,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Tropical Nights (Days with Tmin above threshold) */
 	{
 		id: "tropical_nights_days_with_tmin_above_threshold",
+		datasetId: DatasetNames.SDGCP,
 		finch: "tropical_nights",
 		class: "RasterAnalyzeClimateVariable",
 		legendConfigs: {
@@ -1438,6 +1476,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Wet Days */
 	{
 		id: "wet_days",
+		datasetId: DatasetNames.SDGCP,
 		finch: "wetdays",
 		class: "RasterAnalyzeClimateVariable",
 		legendConfigs: {
@@ -1502,6 +1541,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Total solid precipitation */
 	{
 		id: "total_solid_precipitation",
+		datasetId: DatasetNames.TODO,
 		class: "RasterPrecalculatedClimateVariable",
 		threshold: "sntot",
 		versions: [ "cmip6" ],
@@ -1528,6 +1568,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Total liquid precipitation */
 	{
 		id: "total_liquid_precipitation",
+		datasetId: DatasetNames.TODO,
 		class: "RasterPrecalculatedClimateVariable",
 		threshold: "ratot",
 		versions: [ "cmip6" ],
@@ -1554,6 +1595,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Snow Days */
 	{
 		id: "snow_days",
+		datasetId: DatasetNames.TODO,
 		class: "RasterPrecalculatedClimateVariable",
 		versions: [ "cmip6" ],
 		legendConfigs: {
@@ -1590,6 +1632,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** First snow fall */
 	{
 		id: "first_snow_fall",
+		datasetId: DatasetNames.TODO,
 		class: "RasterPrecalculatedClimateVariable",
 		versions: [ "cmip6" ],
 		threshold: "first_snowfall",
@@ -1613,6 +1656,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Last snow fall */
 	{
 		id: "last_snow_fall",
+		datasetId: DatasetNames.TODO,
 		class: "RasterPrecalculatedClimateVariable",
 		versions: [ "cmip6" ],
 		threshold: "last_snowfall",
@@ -1636,6 +1680,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Snowfall season length */
 	{
 		id: "snowfall_season_length",
+		datasetId: DatasetNames.TODO,
 		class: "RasterPrecalculatedClimateVariable",
 		versions: [ "cmip6" ],
 		threshold: "snowfall_season_length",
@@ -1659,6 +1704,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Maximum 1-Day Total Solid Precipitation */
 	{
 		id: "max_1d_total_solid_precipitation",
+		datasetId: DatasetNames.TODO,
 		class: "RasterPrecalculatedClimateVariable",
 		versions: [ "cmip6" ],
 		threshold: "snx1day",
@@ -1685,6 +1731,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Maximum 1-Day Total Liquid Precipitation */
 	{
 		id: "max_1d_total_liquid_precipitation",
+		datasetId: DatasetNames.TODO,
 		class: "RasterPrecalculatedClimateVariable",
 		versions: [ "cmip6" ],
 		threshold: "rax1day",
@@ -1711,6 +1758,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** 1-in-X-Year Annual Maximum Temperature (Return Level) */
 	{
 		id: "return_level_max_temp",
+		datasetId: DatasetNames.SDGCP,
 		class: "ReturnPeriodClimateVariable",
 		thresholds: [
 			{
@@ -1744,6 +1792,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** 1-in-X-Year Annual Minimum Temperature (Return Level) */
 	{
 		id: "return_level_min_temp",
+		datasetId: DatasetNames.SDGCP,
 		class: "ReturnPeriodClimateVariable",
 		thresholds: [
 			{
@@ -1777,6 +1826,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** 1-in-X-Year Annual Maximum 1-Day Precipitation (Return Level) */
 	{
 		id: "return_level_precipitation",
+		datasetId: DatasetNames.SDGCP,
 		class: "ReturnPeriodClimateVariable",
 		thresholds: [
 			{
@@ -1809,6 +1859,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Relative Sea-Level Change */
 	{
 		id: "sea_level",
+		datasetId: DatasetNames.MARINE_CLIMATE_PROJECTIONS,
 		class: "SeaLevelClimateVariable",
 		threshold: "slr",
 		hasDelta: false,
@@ -1858,6 +1909,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Vertical Allowance */
 	{
 		id: "allowance",
+		datasetId: DatasetNames.MARINE_CLIMATE_PROJECTIONS,
 		class: "AllowanceClimateVariable",
 		threshold: "allowance",
 		hasDelta: false,
@@ -1892,6 +1944,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** MSC Climate Normals 1981-2010 */
 	{
 		id: "msc_climate_normals",
+		datasetId: DatasetNames.CLIMATE_NORMALS,
 		class: "StationClimateVariable",
 		threshold: "climate-normals",
 		hasDelta: false,
@@ -1906,6 +1959,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Daily AHCCD Temperature and Precipitation */
 	{
 		id: "daily_ahccd_temperature_and_precipitation",
+		datasetId: DatasetNames.TODO,
 		class: "StationClimateVariable",
 		threshold: "ahccd",
 		hasDelta: false,
@@ -1913,6 +1967,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Future Building Design Value Summaries */
 	{
 		id: "future_building_design_value_summaries",
+		datasetId: DatasetNames.TODO,
 		class: "StationClimateVariable",
 		threshold: "bdv",
 		hasDelta: false,
@@ -1920,6 +1975,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Short-duration Rainfall IDF Data */
 	{
 		id: "short_duration_rainfall_idf_data",
+		datasetId: DatasetNames.TODO,
 		class: "StationClimateVariable",
 		threshold: "idf",
 		hasDelta: false,
@@ -1928,6 +1984,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** Station Data */
 	{
 		id: "station_data",
+		datasetId: DatasetNames.TODO,
 		class: "StationDataClimateVariable",
 		threshold: "station-data",
 		versions: [
@@ -1949,6 +2006,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** S2D Mean Temperature */
 	{
 		id: 's2d_air_temp' /* used as i18n discriminant, search the code for its usage */,
+		datasetId: DatasetNames.S2D,
 		class: 'S2DClimateVariable',
 		unit: 'degC',
 		legendConfigs: {
@@ -1963,6 +2021,7 @@ export const ClimateVariables: ClimateVariableConfigInterface[] = [
 	/** S2D Total Precipitation */
 	{
 		id: 's2d_precip_accum' /* used as i18n discriminant, search the code for its usage */,
+		datasetId: DatasetNames.S2D,
 		class: 'S2DClimateVariable',
 		unit: 'mm/day',
 		legendConfigs: {

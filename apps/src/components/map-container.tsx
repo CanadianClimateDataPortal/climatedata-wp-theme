@@ -39,7 +39,7 @@ import SectionContext from '@/context/section-provider';
 import { LOCATION_MODAL_POSITION_CLASS_NAMES } from '@/lib/location-modal-class-names';
 import { LocationModalContent } from '@/components/map-layers/location-modal-content';
 import { SelectedLocationInfo, Station } from '@/types/types';
-import { InteractiveRegionOption } from '@/types/climate-variable-interface';
+import { InteractiveRegionOption, DatasetNames } from '@/types/climate-variable-interface';
 import MarineClimateVariable from '@/lib/marine-climate-variable';
 import LowSkillLayer from '@/components/map-layers/low-skill-layer';
 //import RasterAnalyzeClimateVariable from '@/lib/raster-analyze-climate-variable';
@@ -122,21 +122,18 @@ const MapContainer = (
 	const showLandmassMask = climateVariable && climateVariable instanceof MarineClimateVariable;
 	const showLowSkillLayer = isS2DVariable;
 
-	const thisConditionNeedsImprovement = climateVariable && /* Caution. Anxiety attack trigger */
+	const thisConditionNeedsImprovement = climateVariable && /* Caution. Anxiety attack trigger. Averted? */
 		(
-			isS2DVariable
+			climateVariable.DATASET_NAME === DatasetNames.SDGCP
 			||
-		 	(
-				climateVariable instanceof RasterPrecalculatedClimateVariable
-				&&
-				['msc_climate_normals', 'sea_level', 'allowance'].includes(climateVariable?.getId() ?? '') === false
-			)
+			isS2DVariable
 		);
 	const showHydrographyLayer = thisConditionNeedsImprovement;
 	const showBoundsLayer = thisConditionNeedsImprovement;
 
 	console.debug('showHydrographyLayer || showBoundsLayer', {
 		'climateVariable.getClass()': climateVariable?.getClass(),
+		DATASET_NAME: climateVariable?.DATASET_NAME,
 		instanceof: climateVariable?.constructor.name,
 		datasetType: climateVariable?.getDatasetType(),
 		isS2DVariable,

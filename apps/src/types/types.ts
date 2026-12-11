@@ -961,7 +961,7 @@ export type MapActionType = {
  * Represents the parameters for the WMS layer.
  *
  * In the source, object used to pass how to adjust a tile is an object
- * of type (overly generic name) {@link WMSOptions} which extends {@link TileLayerOptions}.
+ * of type {@link WMSOptions} which extends {@link TileLayerOptions}.
  */
 export interface WMSTileLayerOptions extends L.WMSOptions {
 	format: string;

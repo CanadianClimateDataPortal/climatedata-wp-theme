@@ -352,7 +352,7 @@ const MapContainer = (
 					transparent={true}
 					version="1.1.1"
 					pane="aboveGrid"
-					opacity={0.8}
+					opacity={0.4}
 					bounds={CANADA_BOUNDS}
 				/>
 			)}
@@ -365,9 +365,8 @@ const MapContainer = (
 					format="image/png"
 					transparent={true}
 					version="1.1.1"
-					pane="basemap"
+					pane="aboveGrid"
 					opacity={0.4}
-					className="z-100"
 					bounds={CANADA_BOUNDS}
 				/>
 			)}

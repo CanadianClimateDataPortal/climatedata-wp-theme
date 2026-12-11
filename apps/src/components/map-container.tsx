@@ -43,6 +43,11 @@ import { InteractiveRegionOption, DatasetNames } from '@/types/climate-variable-
 import MarineClimateVariable from '@/lib/marine-climate-variable';
 import LowSkillLayer from '@/components/map-layers/low-skill-layer';
 
+import {
+	hasCookie,
+	TOGGLE_CLIM1499,
+} from '@/lib/feature-toggling';
+
 import appConfig from '@/config/app.config';
 import {
 	GEOSERVER_BASE_URL,
@@ -126,14 +131,21 @@ const MapContainer = (
 			||
 			isS2DVariable
 		);
-	const showHydrographyLayer = thisConditionNeedsImprovement;
-	const showBoundsLayer = thisConditionNeedsImprovement;
+	let showHydrographyLayer = thisConditionNeedsImprovement;
+	let showBoundsLayer = thisConditionNeedsImprovement;
+
+	const isClim1499ToggleOn: boolean = hasCookie(TOGGLE_CLIM1499);
+	if (!isClim1499ToggleOn) {
+		showHydrographyLayer = false;
+		showBoundsLayer = false;
+	}
 
 	console.debug('showHydrographyLayer || showBoundsLayer', {
 		'climateVariable.getClass()': climateVariable?.getClass(),
 		DATASET_NAME: climateVariable?.DATASET_NAME,
 		instanceof: climateVariable?.constructor.name,
 		datasetType: climateVariable?.getDatasetType(),
+		isClim1499ToggleOn,
 		isS2DVariable,
 		outcome: thisConditionNeedsImprovement,
 	});

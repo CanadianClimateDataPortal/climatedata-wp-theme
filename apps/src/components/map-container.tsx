@@ -42,8 +42,6 @@ import { SelectedLocationInfo, Station } from '@/types/types';
 import { InteractiveRegionOption, DatasetNames } from '@/types/climate-variable-interface';
 import MarineClimateVariable from '@/lib/marine-climate-variable';
 import LowSkillLayer from '@/components/map-layers/low-skill-layer';
-//import RasterAnalyzeClimateVariable from '@/lib/raster-analyze-climate-variable';
-import RasterPrecalculatedClimateVariable from '@/lib/raster-analyze-climate-variable';
 
 import appConfig from '@/config/app.config';
 import {

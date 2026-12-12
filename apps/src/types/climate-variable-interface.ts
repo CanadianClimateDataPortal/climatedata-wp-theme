@@ -161,19 +161,6 @@ export const StationVariableIds = {
 
 export type StationVariableId = typeof StationVariableIds[keyof typeof StationVariableIds];
 
-export const DatasetNames = {
-	CLIMATE_NORMALS: 'CLIMATE_NORMALS',
-	MARINE_CLIMATE_PROJECTIONS: 'MARINE_CLIMATE_PROJECTIONS',
-	/** Seasonal to Decadal */
-	S2D: 'S2D',
-	/** Statistically Downscaled Global Climate Projections */
-	SDGCP: 'SDGCP',
-	/** Currently Uncertain Where this one goes into */
-	TODO: 'TODO',
-} as const satisfies Record<string, string>;
-
-export type DatasetName = (typeof DatasetNames)[keyof typeof DatasetNames];
-
 export type FrequencyConfig = {
 	[K in FrequencyType]?: FrequencyDisplayModeOption;
 }
@@ -306,9 +293,6 @@ export interface ClimateVariableConfigInterface {
 
 	/** The type of dataset the climate variable belongs to */
 	datasetType?: string;
-
-	/** The dataset it is part of */
-	datasetId: DatasetName;
 
 	/** Available versions for this climate variable */
 	versions?: string[];
@@ -507,8 +491,6 @@ export interface ClimateVariableConfigInterface {
  * Interface representing functionality for handling climate variables and their configurations.
  */
 export interface ClimateVariableInterface {
-	DATASET_NAME: DatasetName;
-
 	getId(): string;
 
 	getClass(): string;

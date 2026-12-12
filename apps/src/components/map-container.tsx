@@ -28,6 +28,7 @@ import LocationInfoPanel from '@/components/map-info/location-info-panel';
 
 import { useAppSelector } from '@/app/hooks';
 import { useClimateVariable } from '@/hooks/use-climate-variable';
+import { selectDatasetName } from '@/features/map/map-slice';
 import { useS2D } from '@/hooks/use-s2d';
 import { useAnimatedPanel } from '@/hooks/use-animated-panel';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -37,9 +38,10 @@ import { cn, getDefaultFrequency, remToPx } from '@/lib/utils';
 import SectionContext from '@/context/section-provider';
 
 import { LOCATION_MODAL_POSITION_CLASS_NAMES } from '@/lib/location-modal-class-names';
+import { DatasetNames } from '@/lib/dataset-name';
 import { LocationModalContent } from '@/components/map-layers/location-modal-content';
 import { SelectedLocationInfo, Station } from '@/types/types';
-import { InteractiveRegionOption, DatasetNames } from '@/types/climate-variable-interface';
+import { InteractiveRegionOption } from '@/types/climate-variable-interface';
 import MarineClimateVariable from '@/lib/marine-climate-variable';
 import LowSkillLayer from '@/components/map-layers/low-skill-layer';
 
@@ -102,6 +104,7 @@ const MapContainer = (
 	} = props;
 
 	const { isS2DVariable } = useS2D();
+	 const currentDatasetName = useAppSelector(selectDatasetName);
 
 	const [locationModalContent, setLocationModalContent] = useState<React.ReactNode>(null);
 	const [selectedStation, setSelectedStation] = useState<Station | null>(null);
@@ -127,7 +130,7 @@ const MapContainer = (
 
 	const thisConditionNeedsImprovement = climateVariable && /* Caution. Anxiety attack trigger. Averted? */
 		(
-			climateVariable.DATASET_NAME === DatasetNames.SDGCP
+			currentDatasetName === DatasetNames.SDGCP
 			||
 			isS2DVariable
 		);
@@ -143,10 +146,14 @@ const MapContainer = (
 	console.debug('showHydrographyLayer || showBoundsLayer', {
 		'climateVariable.getClass()': climateVariable?.getClass(),
 		DATASET_NAME: climateVariable?.DATASET_NAME,
+		'DatasetNames.SDGCP': DatasetNames.SDGCP,
+		'currentDatasetName === DatasetNames.SDGCP': currentDatasetName === DatasetNames.SDGCP,
 		instanceof: climateVariable?.constructor.name,
 		datasetType: climateVariable?.getDatasetType(),
 		isClim1499ToggleOn,
 		isS2DVariable,
+		dataset,
+		currentDatasetName,
 		outcome: thisConditionNeedsImprovement,
 	});
 

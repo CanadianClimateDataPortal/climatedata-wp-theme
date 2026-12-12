@@ -18,6 +18,8 @@
  * export const TOGGLE_EXAMPLE_FEATURE = 'TRY_NEW_THING' as const;
  */
 
+export const TOGGLE_CLIM1499 = 'CLIM1499';
+
 /**
  * Names of the toggles that a URL parameter can set, read by `applyFeatureToggleFromUrl`.
  *
@@ -25,4 +27,5 @@
  */
 export const URL_FEATURE_TOGGLES: readonly string[] = [
 	// ...
+	TOGGLE_CLIM1499,
 ];

@@ -51,6 +51,10 @@ import {
 	CANADA_CENTER,
 	MAP_OPACITY_MIN,
 } from '@/lib/constants';
+import {
+  DATASET_NAME_RESOLVERS,
+  DatasetName,
+} from '@/lib/dataset-name';
 import { RootState } from '@/app/store';
 
 const defaultTimePeriodEnd = Math.min(
@@ -272,6 +276,25 @@ export const selectSelectedLocationTitle = createSelector(
 			: null;
 		return loc?.title ?? null;
 	},
+);
+
+
+/**
+ * Illustration of a way to extract the dataset name based on which is part of the slice.
+ * This is an illustration, not a final implementation.
+ * This is to find a way to make the code know which dataset a variable is in
+ * without hardcoding in the way implemented in commit `03b8b63b CLIM-1499: Try Renoir conditional (2) using DATASET_NAME`.
+ */
+export const selectDatasetName = createSelector(
+  [
+    (state: RootState) => state.map.dataset,
+  ],
+  (
+    currentDataset,
+  ): DatasetName | undefined => {
+    const { title: { en = '' } } = currentDataset ?? { title: {} };
+    return DATASET_NAME_RESOLVERS.find(([check]) => check(en))?.[1];
+  },
 );
 
 // Export reducer

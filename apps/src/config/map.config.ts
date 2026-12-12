@@ -1,7 +1,38 @@
 import L from 'leaflet';
-import type { LatLngExpression, LatLngBounds } from 'leaflet';
+import type {
+	LatLngTuple,
+	LatLngBounds,
+	MapOptions,
+} from 'leaflet';
 
-type WmsParam = { SLD_BODY: string, layers: string };
+type WmsParam = {
+	SLD_BODY: string;
+	layers: string;
+};
+
+interface OwnMapConfigType {
+	baseTileUrl: string;
+	labelsTileUrl: string;
+	landmassFilter: string;
+	defaultOpacity: number;
+	worldBounds: LatLngBounds;
+	bounds: LatLngBounds;
+}
+
+export type MapStateOptions =
+	Required<
+		Pick<
+			MapOptions,
+			  'center'
+			| 'maxZoom'
+			| 'minZoom'
+			| 'zoom'
+		>
+	>;
+
+export type MapConfigType =
+	& MapStateOptions
+	& OwnMapConfigType;
 
 const addCartoApiKeyIfAvailable = (url: string): string => {
 	// The API key is obtained from https://carto.com/basemaps/apikey/, and was added as a requirement by CARTO
@@ -25,21 +56,38 @@ const getLabelsTileUrl = (): string => {
 	return addCartoApiKeyIfAvailable(labelsUrl);
 };
 
-// Common map configuration
-export const MAP_CONFIG = {
-	// Center coordinates for Canada
-	center: [62.51231793838694, -98.48144531250001] as LatLngExpression,
+export const DEFAULT_ZOOM = 4;
 
-	// Canada bounds
-	bounds: L.latLngBounds(
-		L.latLng(41, -141.1),
-		L.latLng(83.6, -49.9)
-	) as LatLngBounds,
+export const DEFAULT_MIN_ZOOM = 3;
+
+export const DEFAULT_MAX_ZOOM = 11;
+
+export const CANADA_CENTER: LatLngTuple = [
+	62.51231793838694,
+	-98.48144531250001,
+];
+
+export const CANADA_BOUNDS = L.latLngBounds(
+	L.latLng(41, -141.1),
+	L.latLng(83.6, -49.9),
+);
+
+/**
+ * World bounds (wider than Canada bounds)
+ */
+export const WORLD_BOUNDS = L.latLngBounds(
+	L.latLng(-60, -180),
+	L.latLng(85, 180),
+);
+
+export const MAP_CONFIG: MapConfigType = {
+	center: CANADA_CENTER,
+	bounds: CANADA_BOUNDS,
 
 	// Zoom settings
-	zoom: 4,
-	minZoom: 3,
-	maxZoom: 11,
+	zoom: DEFAULT_ZOOM,
+	minZoom: DEFAULT_MIN_ZOOM,
+	maxZoom: DEFAULT_MAX_ZOOM,
 
 	// Base tiles
 	baseTileUrl: getBaseTileUrl(),
@@ -54,15 +102,7 @@ export const MAP_CONFIG = {
 	defaultOpacity: 1.0,
 
 	// World bounds (wider than Canada bounds)
-	worldBounds: L.latLngBounds(
-		L.latLng(-60, -180),
-		L.latLng(85, 180)
-	) as LatLngBounds
-};
-
-// Layer keys for WMS services
-export const LAYER_KEYS = {
-	landmass: "CDC:landmass"
+	worldBounds: WORLD_BOUNDS,
 };
 
 // SLD definitions to style WMS landmass layer for sea level
@@ -98,6 +138,31 @@ export const SLD_STYLES = {
 </sld:StyledLayerDescriptor>`
 };
 
-export const WMS_PARAMS: { landmass: WmsParam } = {
-	landmass: { SLD_BODY: SLD_STYLES.landmass, layers: '' }
+type WmsParamsMap = {
+	landmass: WmsParam;
+	hydrography: WmsParam;
+	boundaries: WmsParam;
+};
+
+// Layer keys for WMS services
+export const LAYER_KEYS = {
+	landmass: 'CDC:landmass',
+	hydrography: 'CDC:lakes-10m-naturalearth-canada-usa-extended',
+	boundaries: 'CDC:canada-boundaries',
+};
+
+// Common map configuration
+export const WMS_PARAMS: WmsParamsMap = {
+	landmass: {
+		SLD_BODY: SLD_STYLES.landmass,
+		layers: '',
+	},
+	hydrography: {
+		SLD_BODY: SLD_STYLES.landmass,
+		layers: '',
+	},
+	boundaries: {
+		SLD_BODY: SLD_STYLES.landmass,
+		layers: '',
+	},
 };

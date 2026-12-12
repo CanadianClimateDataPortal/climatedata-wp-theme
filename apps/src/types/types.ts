@@ -954,16 +954,23 @@ export type MapActionType = {
 	[key: string]: (value: any) => { type: string; payload: any };
 };
 
+/** @typedef {import('leaf').TileLayerOptions} TileLayerOptions */
+/** @typedef {import('leaf').WMSOptions} WMSOptions */
+
 /**
  * Represents the parameters for the WMS layer.
+ *
+ * In the source, object used to pass how to adjust a tile is an object
+ * of type {@link WMSOptions} which extends {@link TileLayerOptions}.
  */
-export interface WMSParams {
+export interface WMSTileLayerOptions extends L.WMSOptions {
 	format: string;
 	transparent: boolean;
-	tiled: boolean;
 	version: string;
 	layers: string;
 	styles?: string;
+	// Below aren't part of WMSOptions
+	tiled: boolean;
 	TIME?: string;
 	opacity: number;
 	pane: string;

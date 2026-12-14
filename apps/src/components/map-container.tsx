@@ -28,33 +28,13 @@ import LocationInfoPanel from '@/components/map-info/location-info-panel';
 
 import { useAppSelector } from '@/app/hooks';
 import { useClimateVariable } from '@/hooks/use-climate-variable';
-import { selectDatasetName } from '@/features/map/map-slice';
-import { useS2D } from '@/hooks/use-s2d';
 import { useAnimatedPanel } from '@/hooks/use-animated-panel';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useLeafletSyncContainerClassName } from '@/hooks/use-leaflet-sync-container-class-name';
 import { generateChartData } from '@/services/services';
 import { cn, getDefaultFrequency, remToPx } from '@/lib/utils';
 import SectionContext from '@/context/section-provider';
-
-import { LOCATION_MODAL_POSITION_CLASS_NAMES } from '@/lib/location-modal-class-names';
-import { DatasetNames } from '@/lib/dataset-name';
-import { LocationModalContent } from '@/components/map-layers/location-modal-content';
-import { SelectedLocationInfo, Station } from '@/types/types';
-import { InteractiveRegionOption } from '@/types/climate-variable-interface';
-import MarineClimateVariable from '@/lib/marine-climate-variable';
-import LowSkillLayer from '@/components/map-layers/low-skill-layer';
-
-import {
-	hasCookie,
-	TOGGLE_CLIM1499,
-} from '@/lib/feature-toggling';
-
 import appConfig from '@/config/app.config';
-import {
-	GEOSERVER_BASE_URL,
-	SIDEBAR_WIDTH,
-} from '@/lib/constants';
 import {
 	CANADA_BOUNDS,
 	DEFAULT_MAX_ZOOM,
@@ -63,6 +43,25 @@ import {
 	MAP_CONFIG,
 	WMS_PARAMS,
 } from '@/config/map.config';
+import {
+	GEOSERVER_BASE_URL,
+	SIDEBAR_WIDTH,
+} from '@/lib/constants';
+
+import { LOCATION_MODAL_POSITION_CLASS_NAMES } from '@/lib/location-modal-class-names';
+import { LocationModalContent } from '@/components/map-layers/location-modal-content';
+import { SelectedLocationInfo, Station } from '@/types/types';
+import { InteractiveRegionOption } from '@/types/climate-variable-interface';
+import MarineClimateVariable from '@/lib/marine-climate-variable';
+import LowSkillLayer from '@/components/map-layers/low-skill-layer';
+
+import { DatasetNames } from '@/lib/dataset-name';
+import { selectDatasetName } from '@/features/map/map-slice';
+
+import {
+	hasCookie,
+	TOGGLE_CLIM1499,
+} from '@/lib/feature-toggling';
 
 interface MapContainerProps {
 	onMapReady: (map: L.Map) => void;
@@ -103,15 +102,14 @@ const MapContainer = (
 		layerRef,
 	} = props;
 
-	const { isS2DVariable } = useS2D();
-	 const currentDatasetName = useAppSelector(selectDatasetName);
+	const currentDatasetName = useAppSelector(selectDatasetName);
 
 	const [locationModalContent, setLocationModalContent] = useState<React.ReactNode>(null);
 	const [selectedStation, setSelectedStation] = useState<Station | null>(null);
 
 	const {
 		opacity: { labels: labelsOpacity },
-		mapCoordinates
+		mapCoordinates,
 	} = useAppSelector((state) => state.map);
 
 	const { climateVariable } = useClimateVariable();
@@ -126,36 +124,22 @@ const MapContainer = (
 	const showComparisonMap = !!(climateVariable?.getScenarioCompare() && climateVariable?.getScenarioCompareTo());
 
 	const showLandmassMask = climateVariable && climateVariable instanceof MarineClimateVariable;
-	const showLowSkillLayer = isS2DVariable;
+	const showLowSkillLayer = DatasetNames.S2D;
 
-	const thisConditionNeedsImprovement = climateVariable && /* Caution. Anxiety attack trigger. Averted? */
+	// TODO: Confirm if we really want to have only one of the two layers, or if we'll always want them together.
+	let showHydrographyLayer = climateVariable &&
 		(
 			currentDatasetName === DatasetNames.SDGCP
 			||
-			isS2DVariable
+			currentDatasetName === DatasetNames.S2D
 		);
-	let showHydrographyLayer = thisConditionNeedsImprovement;
-	let showBoundsLayer = thisConditionNeedsImprovement;
+	let showBoundsLayer = showHydrographyLayer;
 
 	const isClim1499ToggleOn: boolean = hasCookie(TOGGLE_CLIM1499);
 	if (!isClim1499ToggleOn) {
 		showHydrographyLayer = false;
 		showBoundsLayer = false;
 	}
-
-	console.debug('showHydrographyLayer || showBoundsLayer', {
-		'climateVariable.getClass()': climateVariable?.getClass(),
-		DATASET_NAME: climateVariable?.DATASET_NAME,
-		'DatasetNames.SDGCP': DatasetNames.SDGCP,
-		'currentDatasetName === DatasetNames.SDGCP': currentDatasetName === DatasetNames.SDGCP,
-		instanceof: climateVariable?.constructor.name,
-		datasetType: climateVariable?.getDatasetType(),
-		isClim1499ToggleOn,
-		isS2DVariable,
-		dataset,
-		currentDatasetName,
-		outcome: thisConditionNeedsImprovement,
-	});
 
 	const scenarioLabel = appConfig.scenarios.find(item => item.value === scenario)?.label ?? scenario;
 

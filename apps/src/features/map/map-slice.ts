@@ -281,9 +281,8 @@ export const selectSelectedLocationTitle = createSelector(
 
 /**
  * Illustration of a way to extract the dataset name based on which is part of the slice.
- * This is an illustration, not a final implementation.
- * This is to find a way to make the code know which dataset a variable is in
- * without hardcoding in the way implemented in commit `03b8b63b CLIM-1499: Try Renoir conditional (2) using DATASET_NAME`.
+ * ~~This is an illustration, not a final implementation.~~
+ * (It is accepted and will be the implementation we're going for)
  */
 export const selectDatasetName = createSelector(
   [

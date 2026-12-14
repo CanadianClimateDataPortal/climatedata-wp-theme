@@ -58,11 +58,6 @@ import LowSkillLayer from '@/components/map-layers/low-skill-layer';
 import { DatasetNames } from '@/lib/dataset-name';
 import { selectDatasetName } from '@/features/map/map-slice';
 
-import {
-	hasCookie,
-	TOGGLE_CLIM1499,
-} from '@/lib/feature-toggling';
-
 interface MapContainerProps {
 	onMapReady: (map: L.Map) => void;
 	onUnmount?: () => void;
@@ -127,19 +122,13 @@ const MapContainer = (
 	const showLowSkillLayer = DatasetNames.S2D;
 
 	// TODO: Confirm if we really want to have only one of the two layers, or if we'll always want them together.
-	let showHydrographyLayer = climateVariable &&
+	const showHydrographyLayer = climateVariable &&
 		(
 			currentDatasetName === DatasetNames.SDGCP
 			||
 			currentDatasetName === DatasetNames.S2D
 		);
-	let showBoundsLayer = showHydrographyLayer;
-
-	const isClim1499ToggleOn: boolean = hasCookie(TOGGLE_CLIM1499);
-	if (!isClim1499ToggleOn) {
-		showHydrographyLayer = false;
-		showBoundsLayer = false;
-	}
+	const showBoundsLayer = showHydrographyLayer;
 
 	const scenarioLabel = appConfig.scenarios.find(item => item.value === scenario)?.label ?? scenario;
 

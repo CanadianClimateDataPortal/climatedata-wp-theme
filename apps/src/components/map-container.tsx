@@ -119,7 +119,7 @@ const MapContainer = (
 	const showComparisonMap = !!(climateVariable?.getScenarioCompare() && climateVariable?.getScenarioCompareTo());
 
 	const showLandmassMask = climateVariable && climateVariable instanceof MarineClimateVariable;
-	const showLowSkillLayer = DatasetNames.S2D;
+	const showLowSkillLayer = currentDatasetName === DatasetNames.S2D;
 
 	// TODO: Confirm if we really want to have only one of the two layers, or if we'll always want them together.
 	const showHydrographyLayer = climateVariable &&

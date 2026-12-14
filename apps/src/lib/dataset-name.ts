@@ -1,19 +1,18 @@
 /**
- * ~~This is an illustration~~ We are taking this design as a way to contents from WordPress
- * for a dataset and map to a symbol in the code based on the data from the API.
- */
-
-/**
- * @description
- * Every variable is assigned only to one "dataset" and the codebase about what gets stored on the Content Management System content repository (CMS) side and on the codebase side of things.
- * The CMS is WordPress and we're using ACF Pro plugin to store all contents, and a contract has been set that the ID for a "climate variable" we see in the URL as `&var=<some string>`
- * is represented in the codebase as {@link ClimateVariableConfigInterface['id']}  and {@link ClimateVariableInterface['getId']} methods.
- * In order to display correctly a climate variable data on the `/maps/` and `/download/` Single-Page Apps (SPAs), we need both the `&dataset=<numeric value>&var=<some string>` values,
- * due to an implicit (in the codebase) architectural decision not to deduplicate what could be changed on the CMS side, we cannot hard-code the relationship between a {@link ClimateVariableConfigInterface['id']}
- * and a dataset.
- * But we can use the fact that we have available in the CMS the titles for both French and English for every datasets, and we also know we're not going to change their strings often.
- * This file allows to use this fact and keep some flexibility about it but to allowing us to be more precise about the dataset by taking benefit of knowing words that are likely not going
- * to change as a way to identify and map on the code side about a dataset for a variable without any hard-coding other than predictable words in the dataset name for its english translation.
+ * Maps the current dataset, as it comes from WordPress, to a stable code-side symbol.
+ *
+ * The SPAs pick which dataset to show from the `&dataset=<id>` URL parameter.
+ * WordPress owns the dataset content, and a variable can move from one dataset
+ * to another without a frontend release. The `&dataset=<id>` value is a WordPress
+ * `term_id`, per-deployment, so it cannot anchor a stable reference in code.
+ *
+ * This file instruments the code to branch on which dataset is currently loaded
+ * instead of guessing from the climate-variable class hierarchy. The selector in
+ * `features/map/map-slice.ts` reads `state.map.dataset.title.en` and matches it
+ * through the title-regex resolvers in {@link DATASET_NAME_RESOLVERS}, returning
+ * the symbol from {@link DatasetNames}. The resolvers tolerate editorial title
+ * rewrites that keep the main words; a rename that drops those words would
+ * silently break the match.
  */
 
 /**

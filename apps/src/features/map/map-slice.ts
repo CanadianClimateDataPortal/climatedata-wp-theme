@@ -279,11 +279,7 @@ export const selectSelectedLocationTitle = createSelector(
 );
 
 
-/**
- * Illustration of a way to extract the dataset name based on which is part of the slice.
- * ~~This is an illustration, not a final implementation.~~
- * (It is accepted and will be the implementation we're going for)
- */
+/** Resolve the current dataset from `state.map.dataset.title.en` to its stable `DatasetName` symbol. */
 export const selectDatasetName = createSelector(
   [
     (state: RootState) => state.map.dataset,

@@ -39,9 +39,9 @@ import {
 	CANADA_BOUNDS,
 	DEFAULT_MAX_ZOOM,
 	DEFAULT_MIN_ZOOM,
-	LAYER_KEYS,
+	LAYER_CONFIGS,
+	LayerNames,
 	MAP_CONFIG,
-	WMS_PARAMS,
 } from '@/config/map.config';
 import {
 	GEOSERVER_BASE_URL,
@@ -336,8 +336,7 @@ const MapContainer = (
 			{showBoundsLayer && (
 				<WMSTileLayer
 					url={`${GEOSERVER_BASE_URL}/geoserver/wms`}
-					layers={LAYER_KEYS.boundaries}
-					params={WMS_PARAMS.boundaries}
+					params={LAYER_CONFIGS[LayerNames.BOUNDARIES]}
 					format="image/png"
 					transparent={true}
 					version="1.1.1"
@@ -350,8 +349,7 @@ const MapContainer = (
 			{showHydrographyLayer && (
 				<WMSTileLayer
 					url={`${GEOSERVER_BASE_URL}/geoserver/wms`}
-					layers={LAYER_KEYS.hydrography}
-					params={WMS_PARAMS.hydrography}
+					params={LAYER_CONFIGS[LayerNames.HYDROGRAPHY]}
 					format="image/png"
 					transparent={true}
 					version="1.1.1"
@@ -365,8 +363,7 @@ const MapContainer = (
 			{showLandmassMask && (
 				<WMSTileLayer
 					url={`${GEOSERVER_BASE_URL}/geoserver/wms`}
-					layers={LAYER_KEYS.landmass}
-					params={WMS_PARAMS.landmass}
+					params={LAYER_CONFIGS[LayerNames.LANDMASS]}
 					format="image/png"
 					transparent={true}
 					version="1.1.1"

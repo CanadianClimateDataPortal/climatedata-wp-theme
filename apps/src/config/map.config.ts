@@ -5,11 +5,6 @@ import type {
 	MapOptions,
 } from 'leaflet';
 
-type WmsParam = {
-	SLD_BODY: string;
-	layers: string;
-};
-
 interface OwnMapConfigType {
 	baseTileUrl: string;
 	labelsTileUrl: string;
@@ -108,7 +103,7 @@ export const MAP_CONFIG: MapConfigType = {
 // SLD definitions to style WMS landmass layer for sea level
 // @see: https://docs.geoserver.org/main/en/user/styling/sld/cookbook/lines.html#example-lines-layer
 export const SLD_STYLES = {
-	landmass: `<?xml version="1.0" encoding="UTF-8"?>
+	LIGHT_GRAY_FILL: `<?xml version="1.0" encoding="UTF-8"?>
 <sld:StyledLayerDescriptor version="1.0.0"
 	xmlns="http://www.opengis.net/sld"
 	xmlns:sld="http://www.opengis.net/sld"
@@ -138,30 +133,53 @@ export const SLD_STYLES = {
 </sld:StyledLayerDescriptor>`
 };
 
-type WmsParamsMap = {
-	landmass: WmsParam;
-	hydrography: WmsParam;
-	boundaries: WmsParam;
-};
+export const LayerNames = {
+	LANDMASS: 'landmass',
+	HYDROGRAPHY: 'hydrography',
+	BOUNDARIES: 'boundaries',
+} as const;
 
-// Layer keys for WMS services
-export const LAYER_KEYS = {
-	landmass: 'CDC:landmass',
-	hydrography: 'CDC:lakes-10m-naturalearth-canada-usa-extended',
-	boundaries: 'CDC:canada-boundaries',
-};
+export type LayerName = typeof LayerNames[keyof typeof LayerNames];
 
-export const WMS_PARAMS: WmsParamsMap = {
-	landmass: {
-		SLD_BODY: SLD_STYLES.landmass,
-		layers: '',
+/**
+ * Config for one `L.TileLayer.WMS` the app builds through react-leaflet's
+ * `WMSTileLayer`.
+ *
+ * Each `LayerConfig` needs stable object identity. react-leaflet's
+ * `WMSTileLayer` calls `layer.setParams(props.params)` whenever
+ * `props.params !== prevProps.params`, and `L.TileLayer.WMS.setParams` calls
+ * `redraw()` internally, so a fresh object literal per render reloads the
+ * tiles every time. Passing the module constant `LAYER_CONFIGS[key]` straight
+ * to `<WMSTileLayer params={LAYER_CONFIGS[key]} />` keeps the same reference
+ * across renders and skips that reload.
+ *
+ * `L.WMSParams` defines `layers` as mandatory. It leaves `SLD_BODY`
+ * undeclared, but `L.TileLayer.WMS` forwards unknown keys as WMS query
+ * parameters with their case unchanged, which is how `SLD_BODY` reaches
+ * GeoServer. `LayerConfig` therefore intersects
+ * `L.WMSParams & { SLD_BODY?: string }`.
+ *
+ * We leave `SLD_BODY` optional because the three layers behave differently
+ * on dev. We send the SLD body on `CDC:landmass`: it paints the layer as a
+ * light-gray fill, which is what our map wants. Without it, landmass falls
+ * back to GeoServer's default `polygon` style, which looks wrong on our
+ * map (we verified on dev, 2026-12-15). We omit the SLD body on hydrography
+ * and boundaries: each of those two layers has its own registered default
+ * style on GeoServer, and we verified on 2026-12-15 that the dev server
+ * returns byte-identical tiles for them with or without the landmass-
+ * targeting SLD body.
+ */
+export type LayerConfig = L.WMSParams & { SLD_BODY?: string };
+
+export const LAYER_CONFIGS: Record<LayerName, LayerConfig> = {
+	[LayerNames.LANDMASS]: {
+		layers: 'CDC:landmass',
+		SLD_BODY: SLD_STYLES.LIGHT_GRAY_FILL,
 	},
-	hydrography: {
-		SLD_BODY: SLD_STYLES.landmass,
-		layers: '',
+	[LayerNames.HYDROGRAPHY]: {
+		layers: 'CDC:lakes-10m-naturalearth-canada-usa-extended',
 	},
-	boundaries: {
-		SLD_BODY: SLD_STYLES.landmass,
-		layers: '',
+	[LayerNames.BOUNDARIES]: {
+		layers: 'CDC:canada-boundaries',
 	},
 };

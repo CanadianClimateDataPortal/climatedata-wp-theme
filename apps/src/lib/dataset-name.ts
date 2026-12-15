@@ -51,41 +51,41 @@ const SDGCP = 'STATISTICAL DOWNSCALED CLIMATE PROJECTION' as const;
  * added word makes the match more strict.
  */
 export const DatasetNames = {
-  CLIMATE_NORMALS,
-  MARINE_CLIMATE_PROJECTIONS,
-  S2D,
-  SDGCP,
+	CLIMATE_NORMALS,
+	MARINE_CLIMATE_PROJECTIONS,
+	S2D,
+	SDGCP,
 } as const satisfies Record<string, string>;
 
 export type DatasetName = typeof DatasetNames[keyof typeof DatasetNames];
 
 export const checkForDatasetIsS2D = (
-  input: string,
+	input: string,
 ): input is typeof S2D =>
-  S2D
-    .split(' ')
-    .every((word) => new RegExp(word, 'i').test(input));
+	S2D
+		.split(' ')
+		.every((word) => new RegExp(word, 'i').test(input));
 
 export const checkForDatasetIsClimateNormals = (
-  input: string,
+	input: string,
 ): input is typeof CLIMATE_NORMALS =>
-  CLIMATE_NORMALS
-    .split(' ')
-    .every((word) => new RegExp(word, 'i').test(input));
+	CLIMATE_NORMALS
+		.split(' ')
+		.every((word) => new RegExp(word, 'i').test(input));
 
 export const checkForDatasetIsMarineClimateProjection = (
-  input: string,
+	input: string,
 ): input is typeof MARINE_CLIMATE_PROJECTIONS =>
-  MARINE_CLIMATE_PROJECTIONS
-    .split(' ')
-    .every((word) => new RegExp(word, 'i').test(input));
+	MARINE_CLIMATE_PROJECTIONS
+		.split(' ')
+		.every((word) => new RegExp(word, 'i').test(input));
 
 export const checkForDatasetIsStatisticallyDownscaledClimateProjection = (
-  input: string
+	input: string
 ): input is typeof SDGCP =>
-  SDGCP
-    .split(' ')
-    .every((word) => new RegExp(word, 'i').test(input));
+	SDGCP
+		.split(' ')
+		.every((word) => new RegExp(word, 'i').test(input));
 
 /**
  * Pairs each dataset-title predicate with the code-side `DatasetName`
@@ -94,11 +94,11 @@ export const checkForDatasetIsStatisticallyDownscaledClimateProjection = (
  * the map slice, which iterates and returns the first matching symbol.
  */
 export const DATASET_NAME_RESOLVERS: ReadonlyArray<
-  readonly [(input: string) => boolean, DatasetName]
+	readonly [(input: string) => boolean, DatasetName]
 > = [
-  [checkForDatasetIsClimateNormals, DatasetNames.CLIMATE_NORMALS],
-  [checkForDatasetIsMarineClimateProjection, DatasetNames.MARINE_CLIMATE_PROJECTIONS],
-  [checkForDatasetIsS2D, DatasetNames.S2D],
-  [checkForDatasetIsStatisticallyDownscaledClimateProjection, DatasetNames.SDGCP],
+	[checkForDatasetIsClimateNormals, DatasetNames.CLIMATE_NORMALS],
+	[checkForDatasetIsMarineClimateProjection, DatasetNames.MARINE_CLIMATE_PROJECTIONS],
+	[checkForDatasetIsS2D, DatasetNames.S2D],
+	[checkForDatasetIsStatisticallyDownscaledClimateProjection, DatasetNames.SDGCP],
 ] as const;
 

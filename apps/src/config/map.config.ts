@@ -79,7 +79,6 @@ export const MAP_CONFIG: MapConfigType = {
 	center: CANADA_CENTER,
 	bounds: CANADA_BOUNDS,
 
-	// Zoom settings
 	zoom: DEFAULT_ZOOM,
 	minZoom: DEFAULT_MIN_ZOOM,
 	maxZoom: DEFAULT_MAX_ZOOM,
@@ -96,7 +95,6 @@ export const MAP_CONFIG: MapConfigType = {
 	// Opacity settings for overlays
 	defaultOpacity: 1.0,
 
-	// World bounds (wider than Canada bounds)
 	worldBounds: WORLD_BOUNDS,
 };
 

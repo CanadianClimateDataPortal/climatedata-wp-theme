@@ -121,11 +121,9 @@ const MapContainer = (
 	const showLandmassMask = climateVariable && climateVariable instanceof MarineClimateVariable;
 	const showLowSkillLayer = currentDatasetName === DatasetNames.S2D;
 
-	// TODO: Confirm if we really want to have only one of the two layers, or if we'll always want them together.
 	const showHydrographyLayer = climateVariable &&
 		(
-			currentDatasetName === DatasetNames.SDGCP
-			||
+			currentDatasetName === DatasetNames.SDGCP ||
 			currentDatasetName === DatasetNames.S2D
 		);
 	const showBoundsLayer = showHydrographyLayer;

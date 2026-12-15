@@ -33,63 +33,59 @@ const S2D = 'SEASON DECAD' as const;
 /**
  * Words that must be present in english translation title of the  *Statistically Downscaled Global Climate Projections* dataset.
  */
-const SDGCP = 'STATISTICALLY DOWNSCALED CLIMATE PROJECTION' as const;
+const SDGCP = 'STATISTICAL DOWNSCALED CLIMATE PROJECTION' as const;
 
-const DATASET_NAMES_LIST = {
+/**
+ * Symbols for the datasets that code can branch on.
+ *
+ * Each value has two uses. It is the symbol that code compares, as in
+ * `name === DatasetNames.S2D`. It is also the list of words that the predicate
+ * for that dataset looks for in the English title from WordPress.
+ *
+ * A title matches when it contains every word, in any order and in any letter
+ * case. WordPress owns the title and a content editor can reword it, so the
+ * match needs only these words and not the full title.
+ *
+ * A word also matches inside a longer word: `DECAD` accepts "Decadal" and
+ * "Decade". A short word keeps the match through more rewordings, and each
+ * added word makes the match more strict.
+ */
+export const DatasetNames = {
   CLIMATE_NORMALS,
   MARINE_CLIMATE_PROJECTIONS,
   S2D,
   SDGCP,
 } as const satisfies Record<string, string>;
 
-type DatasetNamesType = (typeof DATASET_NAMES_LIST);
-
-export type DatasetName = DatasetNamesType[keyof typeof DATASET_NAMES_LIST];
-
-export const DatasetNames: Record<keyof typeof DATASET_NAMES_LIST, DatasetName> = {
-  ...DATASET_NAMES_LIST,
-};
+export type DatasetName = typeof DatasetNames[keyof typeof DatasetNames];
 
 export const checkForDatasetIsS2D = (
   input: string,
-): input is DatasetNamesType['S2D'] =>
-  [
-		/** @see {@link S2D} */
-    /seasonal/i,
-    /decadal/i,
-  ].every((r) => r.test(input));
+): input is typeof S2D =>
+  S2D
+    .split(' ')
+    .every((word) => new RegExp(word, 'i').test(input));
 
 export const checkForDatasetIsClimateNormals = (
   input: string,
-): input is DatasetNamesType['CLIMATE_NORMALS'] =>
-  [
-		/** @see {@link CLIMATE_NORMALS} */
-    /climate/i,
-    /normal/i,
-  ].every((r) => r.test(input));
+): input is typeof CLIMATE_NORMALS =>
+  CLIMATE_NORMALS
+    .split(' ')
+    .every((word) => new RegExp(word, 'i').test(input));
 
 export const checkForDatasetIsMarineClimateProjection = (
   input: string,
-): input is DatasetNamesType['MARINE_CLIMATE_PROJECTIONS'] =>
-  [
-		/** @see {@link MARINE_CLIMATE_PROJECTIONS} */
-    /marine/i,
-    /climate/i,
-    /projection/i,
-  ].every((r) => r.test(input));
+): input is typeof MARINE_CLIMATE_PROJECTIONS =>
+  MARINE_CLIMATE_PROJECTIONS
+    .split(' ')
+    .every((word) => new RegExp(word, 'i').test(input));
 
-export const checkForDatasetStatisticallyDownscaledClimateProjection = (
+export const checkForDatasetIsStatisticallyDownscaledClimateProjection = (
   input: string
-): input is DatasetNamesType['SDGCP'] =>
-  [
-		/** @see {@link SDGCP} */
-    /statistical/i,
-    /downscaled/i,
-    /climate/i,
-    /projection/i,
-  ].every((r) =>
-    r.test(input)
-  );
+): input is typeof SDGCP =>
+  SDGCP
+    .split(' ')
+    .every((word) => new RegExp(word, 'i').test(input));
 
 /**
  * Pairs each dataset-title predicate with the code-side `DatasetName`
@@ -103,6 +99,6 @@ export const DATASET_NAME_RESOLVERS: ReadonlyArray<
   [checkForDatasetIsClimateNormals, DatasetNames.CLIMATE_NORMALS],
   [checkForDatasetIsMarineClimateProjection, DatasetNames.MARINE_CLIMATE_PROJECTIONS],
   [checkForDatasetIsS2D, DatasetNames.S2D],
-  [checkForDatasetStatisticallyDownscaledClimateProjection, DatasetNames.SDGCP],
+  [checkForDatasetIsStatisticallyDownscaledClimateProjection, DatasetNames.SDGCP],
 ] as const;
 

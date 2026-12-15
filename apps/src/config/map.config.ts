@@ -151,7 +151,6 @@ export const LAYER_KEYS = {
 	boundaries: 'CDC:canada-boundaries',
 };
 
-// Common map configuration
 export const WMS_PARAMS: WmsParamsMap = {
 	landmass: {
 		SLD_BODY: SLD_STYLES.landmass,

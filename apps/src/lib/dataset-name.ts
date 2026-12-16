@@ -51,33 +51,35 @@ export const DatasetNames = {
 
 export type DatasetName = typeof DatasetNames[keyof typeof DatasetNames];
 
-export const checkForDatasetIsS2D = (
-	input: string,
-): input is typeof S2D =>
-	S2D
+/**
+ * Return an *is*-er function that confirms to contain words mentioned in `datasetName`.
+ *
+ * @param datasetName - One of {@link DatasetNames}, the words to look for.
+ * @returns Predicate that narrows its argument to `T` when it returns `true`.
+ */
+function buildCorrectTypeIsser<T extends DatasetName>(
+	datasetName: T,
+): (value: string) => value is T {
+	const patterns = datasetName
 		.split(' ')
-		.every((word) => new RegExp(word, 'i').test(input));
+		.map((word) => new RegExp(word, 'i'));
 
-export const checkForDatasetIsClimateNormals = (
-	input: string,
-): input is typeof CLIMATE_NORMALS =>
-	CLIMATE_NORMALS
-		.split(' ')
-		.every((word) => new RegExp(word, 'i').test(input));
+	return (value: string): value is T => {
+		return patterns.every((pattern) => pattern.test(value));
+	};
+}
 
-export const checkForDatasetIsMarineClimateProjection = (
-	input: string,
-): input is typeof MARINE_CLIMATE_PROJECTIONS =>
-	MARINE_CLIMATE_PROJECTIONS
-		.split(' ')
-		.every((word) => new RegExp(word, 'i').test(input));
+export const checkForDatasetIsClimateNormals =
+	buildCorrectTypeIsser(CLIMATE_NORMALS);
 
-export const checkForDatasetIsStatisticallyDownscaledClimateProjection = (
-	input: string
-): input is typeof SDGCP =>
-	SDGCP
-		.split(' ')
-		.every((word) => new RegExp(word, 'i').test(input));
+export const checkForDatasetIsMarineClimateProjection =
+	buildCorrectTypeIsser(MARINE_CLIMATE_PROJECTIONS);
+
+export const checkForDatasetIsS2D =
+	buildCorrectTypeIsser(S2D);
+
+export const checkForDatasetIsStatisticallyDownscaledClimateProjection =
+	buildCorrectTypeIsser(SDGCP);
 
 /**
  * Pairs each dataset-title predicate with the code-side `DatasetName`

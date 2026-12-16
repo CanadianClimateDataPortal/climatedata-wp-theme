@@ -55,7 +55,7 @@ import { InteractiveRegionOption } from '@/types/climate-variable-interface';
 import MarineClimateVariable from '@/lib/marine-climate-variable';
 import LowSkillLayer from '@/components/map-layers/low-skill-layer';
 
-import { DatasetSymbols } from '@/lib/dataset-name';
+import { DatasetSymbols } from '@/lib/dataset-symbol';
 import { selectDatasetSymbol } from '@/features/map/map-slice';
 
 interface MapContainerProps {

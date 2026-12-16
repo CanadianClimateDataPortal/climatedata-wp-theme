@@ -54,7 +54,7 @@ import {
 import {
 	DATASET_SYMBOL_RESOLVERS,
 	type DatasetSymbol,
-} from '@/lib/dataset-name';
+} from '@/lib/dataset-symbol';
 import { RootState } from '@/app/store';
 
 const defaultTimePeriodEnd = Math.min(

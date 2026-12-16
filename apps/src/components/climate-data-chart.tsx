@@ -15,6 +15,7 @@ import 'highcharts/highcharts-more';
 import 'highcharts/modules/exporting';
 import 'highcharts/modules/export-data';
 import 'highcharts/modules/offline-exporting';
+import { CircleIcon, CheckCircle, Circle, CircleCheck } from 'lucide-react';
 import { sprintf } from "@wordpress/i18n";
 
 import { cn } from '@/lib/utils';
@@ -69,6 +70,22 @@ interface TooltipPoint extends Point {
 	high?: number;
 }
 
+type CheckBoxIconStateProps = {
+	active: boolean;
+}
+
+const CheckBoxIconState = (
+	props: CheckBoxIconStateProps,
+) => {
+	const {
+		active,
+	} = props;
+	return (
+		<>
+		{(active ? <CircleCheck></CircleCheck> : <CircleIcon></CircleIcon>)}
+		</>
+	)
+}
 /**
  * Update a Highcharts options object to show "Climate Zone" coloured bands.
  *
@@ -115,7 +132,7 @@ function getGraphTabs(climateVariable: ClimateVariableInterface): Tab[] {
 	const allTabs: Tab[] = [
 		{
 			value: TAB_VALUES.INDIVIDUAL_VALUES,
-			label: __('Annual values'),
+			label: (isAllYearsAveragingEnabled ? '☒' : '☐') + __('Annual values'),
 			enabled: isAllYearsAveragingEnabled,
 		},
 		{

@@ -55,8 +55,8 @@ import { InteractiveRegionOption } from '@/types/climate-variable-interface';
 import MarineClimateVariable from '@/lib/marine-climate-variable';
 import LowSkillLayer from '@/components/map-layers/low-skill-layer';
 
-import { DatasetNames } from '@/lib/dataset-name';
-import { selectDatasetName } from '@/features/map/map-slice';
+import { DatasetSymbols } from '@/lib/dataset-name';
+import { selectDatasetSymbol } from '@/features/map/map-slice';
 
 interface MapContainerProps {
 	onMapReady: (map: L.Map) => void;
@@ -99,7 +99,7 @@ const MapContainer = (
 
 	const [locationModalContent, setLocationModalContent] = useState<React.ReactNode>(null);
 	const [selectedStation, setSelectedStation] = useState<Station | null>(null);
-	const currentDatasetName = useAppSelector(selectDatasetName);
+	const currentDatasetSymbol = useAppSelector(selectDatasetSymbol);
 
 	const {
 		opacity: { labels: labelsOpacity },
@@ -118,12 +118,12 @@ const MapContainer = (
 	const showComparisonMap = !!(climateVariable?.getScenarioCompare() && climateVariable?.getScenarioCompareTo());
 
 	const showLandmassMask = climateVariable && climateVariable instanceof MarineClimateVariable;
-	const showLowSkillLayer = currentDatasetName === DatasetNames.S2D;
+	const showLowSkillLayer = currentDatasetSymbol === DatasetSymbols.S2D;
 
 	const showHydrographyLayer = climateVariable &&
 		(
-			currentDatasetName === DatasetNames.SDGCP ||
-			currentDatasetName === DatasetNames.S2D
+			currentDatasetSymbol === DatasetSymbols.SDGCP ||
+			currentDatasetSymbol === DatasetSymbols.S2D
 		);
 	const showBoundsLayer = showHydrographyLayer;
 

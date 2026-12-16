@@ -52,8 +52,8 @@ import {
 	MAP_OPACITY_MIN,
 } from '@/lib/constants';
 import {
-	DATASET_NAME_RESOLVERS,
-	type DatasetName,
+	DATASET_SYMBOL_RESOLVERS,
+	type DatasetSymbol,
 } from '@/lib/dataset-name';
 import { RootState } from '@/app/store';
 
@@ -278,16 +278,16 @@ export const selectSelectedLocationTitle = createSelector(
 	},
 );
 
-/** Resolve the current dataset from `state.map.dataset.title.en` to its stable `DatasetName` symbol. */
-export const selectDatasetName = createSelector(
+/** Resolve the current dataset from `state.map.dataset.title.en` to its stable `DatasetSymbol` symbol. */
+export const selectDatasetSymbol = createSelector(
 	[
 		(state: RootState) => state.map.dataset,
 	],
 	(
 		currentDataset,
-	): DatasetName | undefined => {
-		const datasetName = currentDataset?.title?.en ?? '';
-		return DATASET_NAME_RESOLVERS.find(([check]) => check(datasetName))?.[1];
+	): DatasetSymbol | undefined => {
+		const datasetSymbol = currentDataset?.title?.en ?? '';
+		return DATASET_SYMBOL_RESOLVERS.find(([check]) => check(datasetSymbol))?.[1];
 	},
 );
 

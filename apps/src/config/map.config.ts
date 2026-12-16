@@ -156,16 +156,6 @@ export type LayerName = typeof LayerNames[keyof typeof LayerNames];
  * parameters with their case unchanged, which is how `SLD_BODY` reaches
  * GeoServer. `LayerConfig` therefore intersects
  * `L.WMSParams & { SLD_BODY?: string }`.
- *
- * We leave `SLD_BODY` optional because the three layers behave differently
- * on dev. We send the SLD body on `CDC:landmass`: it paints the layer as a
- * light-gray fill, which is what our map wants. Without it, landmass falls
- * back to GeoServer's default `polygon` style, which looks wrong on our
- * map (we verified on dev, 2026-12-15). We omit the SLD body on hydrography
- * and boundaries: each of those two layers has its own registered default
- * style on GeoServer, and we verified on 2026-12-15 that the dev server
- * returns byte-identical tiles for them with or without the landmass-
- * targeting SLD body.
  */
 export type LayerConfig = L.WMSParams & { SLD_BODY?: string };
 

@@ -286,8 +286,8 @@ export const selectDatasetName = createSelector(
 	(
 		currentDataset,
 	): DatasetName | undefined => {
-		const { title: { en = '' } } = currentDataset ?? { title: {} };
-		return DATASET_NAME_RESOLVERS.find(([check]) => check(en))?.[1];
+		const datasetName = currentDataset?.title?.en ?? '';
+		return DATASET_NAME_RESOLVERS.find(([check]) => check(datasetName))?.[1];
 	},
 );
 

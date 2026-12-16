@@ -97,10 +97,9 @@ const MapContainer = (
 		layerRef,
 	} = props;
 
-	const currentDatasetName = useAppSelector(selectDatasetName);
-
 	const [locationModalContent, setLocationModalContent] = useState<React.ReactNode>(null);
 	const [selectedStation, setSelectedStation] = useState<Station | null>(null);
+	const currentDatasetName = useAppSelector(selectDatasetName);
 
 	const {
 		opacity: { labels: labelsOpacity },

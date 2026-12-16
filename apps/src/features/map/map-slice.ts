@@ -53,7 +53,7 @@ import {
 } from '@/lib/constants';
 import {
 	DATASET_NAME_RESOLVERS,
-	DatasetName,
+	type DatasetName,
 } from '@/lib/dataset-name';
 import { RootState } from '@/app/store';
 

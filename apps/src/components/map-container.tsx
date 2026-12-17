@@ -127,6 +127,18 @@ const MapContainer = (
 		);
 	const showBoundsLayer = showHydrographyLayer;
 
+	let hydrographyLayerWiderOrCanadaOnly: 'canada-usa' | 'canada' = 'canada-usa';
+	if (
+		climateVariable &&
+		(
+			currentDatasetKeyword === DatasetKeywords.S2D ||
+			['spei_3', 'spei_12', 'days_humidex_above_threshold'].includes(climateVariable?.getId() ?? '')
+		)
+	) {
+		// Canada only because the variables and datasets are known to not cover outside Canada's territory
+		hydrographyLayerWiderOrCanadaOnly = 'canada';
+	}
+
 	const scenarioLabel = appConfig.scenarios.find(item => item.value === scenario)?.label ?? scenario;
 
 	const classNameForOutermostElement = [
@@ -346,7 +358,11 @@ const MapContainer = (
 			{showHydrographyLayer && (
 				<WMSTileLayer
 					url={`${GEOSERVER_BASE_URL}/geoserver/wms`}
-					params={LAYER_CONFIGS[LayerNames.HYDROGRAPHY]}
+					params={
+						hydrographyLayerWiderOrCanadaOnly == 'canada-usa'
+							? LAYER_CONFIGS[LayerNames.HYDROGRAPHY_CANADA_USA]
+							: LAYER_CONFIGS[LayerNames.HYDROGRAPHY_CANADA]
+					}
 					format="image/png"
 					transparent={true}
 					version="1.1.1"

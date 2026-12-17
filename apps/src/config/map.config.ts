@@ -132,9 +132,13 @@ export const SLD_STYLES = {
 };
 
 export const LayerNames = {
-	LANDMASS: 'landmass',
-	HYDROGRAPHY: 'hydrography',
-	BOUNDARIES: 'boundaries',
+	LANDMASS:               'landmass',
+	/**
+	 * The HYDROGRAPHY layer displayed by default.
+	 */
+	HYDROGRAPHY_CANADA_USA: 'hydrography naturalearth-canada-usa-extended',
+	HYDROGRAPHY_CANADA:     'hydrography naturalearth-canada-extended',
+	BOUNDARIES:             'boundaries',
 } as const;
 
 export type LayerName = typeof LayerNames[keyof typeof LayerNames];
@@ -164,8 +168,11 @@ export const LAYER_CONFIGS: Record<LayerName, LayerConfig> = {
 		layers: 'CDC:landmass',
 		SLD_BODY: SLD_STYLES.LIGHT_GRAY_FILL,
 	},
-	[LayerNames.HYDROGRAPHY]: {
+	[LayerNames.HYDROGRAPHY_CANADA_USA]: {
 		layers: 'CDC:lakes-10m-naturalearth-canada-usa-extended',
+	},
+	[LayerNames.HYDROGRAPHY_CANADA]: {
+		layers: 'CDC:lakes-10m-naturalearth-canada-extended',
 	},
 	[LayerNames.BOUNDARIES]: {
 		layers: 'CDC:canada-boundaries-gpkg-mercator',

@@ -53,8 +53,8 @@ import {
 } from '@/lib/constants';
 import {
 	DATASET_SYMBOL_RESOLVERS,
-	type DatasetSymbol,
-} from '@/lib/dataset-symbol';
+	type DatasetKeyword,
+} from '@/lib/data-models/climatedata-data-selector';
 import { RootState } from '@/app/store';
 
 const defaultTimePeriodEnd = Math.min(
@@ -278,16 +278,16 @@ export const selectSelectedLocationTitle = createSelector(
 	},
 );
 
-/** Resolve the current dataset from `state.map.dataset.title.en` to its stable `DatasetSymbol` symbol. */
-export const selectDatasetSymbol = createSelector(
+/** Resolve the current dataset from `state.map.dataset.title.en` to its stable `DatasetKeyword` symbol. */
+export const selectDatasetKeyword = createSelector(
 	[
 		(state: RootState) => state.map.dataset,
 	],
 	(
 		currentDataset,
-	): DatasetSymbol | undefined => {
-		const datasetSymbol = currentDataset?.title?.en ?? '';
-		return DATASET_SYMBOL_RESOLVERS.find(([check]) => check(datasetSymbol))?.[1];
+	): DatasetKeyword | undefined => {
+		const DatasetKeyword = currentDataset?.title?.en ?? '';
+		return DATASET_SYMBOL_RESOLVERS.find(([check]) => check(DatasetKeyword))?.[1];
 	},
 );
 

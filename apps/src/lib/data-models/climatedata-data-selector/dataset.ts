@@ -10,28 +10,28 @@
 /**
  * Words that must be present in english translation title of the *Climate Normals* dataset.
  */
-const CLIMATE_NORMALS = 'CLIMATE NORMAL' as const;
+const CLIMATE_NORMALS = 'CLIMATE NORMALS' as const;
 
 /**
  * Words that must be present in english translation title of the *Marine Climate Projections* dataset.
  */
-const MARINE_CLIMATE_PROJECTIONS = 'MARINE CLIMATE PROJECTION' as const;
+const MARINE_CLIMATE_PROJECTIONS = 'MARINE CLIMATE PROJECTIONS' as const;
 
 /**
  * Words that must be present in english translation title of the *Seasonal to Decadal Forecasts* dataset.
  */
-const S2D = 'SEASON DECAD' as const;
+const S2D = 'SEASONAL TO DECADAL' as const;
 
 /**
  * Words that must be present in english translation title of the  *Statistically Downscaled Global Climate Projections* dataset.
  */
-const SDGCP = 'STATISTICAL DOWNSCALED CLIMATE PROJECTION' as const;
+const SDGCP = 'STATISTICALLY DOWNSCALED GLOBAL CLIMATE PROJECTIONS' as const;
 
 /**
  * Symbols for the datasets that code can branch on.
  *
  * Each value has two uses. It is the symbol that code compares, as in
- * `symbol === DatasetSymbols.S2D`. It is also the list of words that the predicate
+ * `symbol === DatasetKeywords.S2D`. It is also the list of words that the predicate
  * for that dataset looks for in the English title from WordPress.
  *
  * A title matches when it contains every word, in any order and in any letter
@@ -42,31 +42,31 @@ const SDGCP = 'STATISTICAL DOWNSCALED CLIMATE PROJECTION' as const;
  * "Decade". A short word keeps the match through more rewordings, and each
  * added word makes the match more strict.
  */
-export const DatasetSymbols = {
+export const DatasetKeywords = {
 	CLIMATE_NORMALS,
 	MARINE_CLIMATE_PROJECTIONS,
 	S2D,
 	SDGCP,
 } as const satisfies Record<string, string>;
 
-export type DatasetSymbol = typeof DatasetSymbols[keyof typeof DatasetSymbols];
+export type DatasetKeyword = typeof DatasetKeywords[keyof typeof DatasetKeywords];
 
 /**
- * Return an *is*-er function that confirms to contain words mentioned in `datasetSymbolStr`.
+ * Return an *is*-er function that confirms to contain words mentioned in `DatasetKeywordStr`.
  *
- * @param datasetSymbolStr - One of {@link DatasetSymbols}, the words to look for.
+ * @param DatasetKeywordStr - One of {@link DatasetKeywords}, the words to look for.
  * @returns Predicate that narrows its argument to `T` when it returns `true`.
  */
-function buildCorrectTypeIsser<T extends DatasetSymbol>(
-	datasetSymbolStr: T,
-): (value: string) => value is T {
-	const patterns = datasetSymbolStr
-		.split(' ')
-		.map((word) => new RegExp(word, 'i'));
+function buildCorrectTypeIsser<T extends DatasetKeyword>(
+	phrase: T,
+): [(value: string) => value is T, T] {
+	const pattern = new RegExp(phrase, 'i');
 
-	return (value: string): value is T => {
-		return patterns.every((pattern) => pattern.test(value));
+	const predicate = (value: string): value is T => {
+		return pattern.test(value);
 	};
+
+	return [predicate, phrase];
 }
 
 export const checkForDatasetIsClimateNormals =
@@ -84,15 +84,15 @@ export const checkForDatasetIsStatisticallyDownscaledClimateProjection =
 /**
  * Pairs each dataset-title predicate with the code-side `DatasetName`
  * symbol it matches. Code that needs to know which dataset is currently
- * selected reads this list through the `selectDatasetSymbol` selector on
+ * selected reads this list through the `selectDatasetKeyword` selector on
  * the map slice, which iterates and returns the first matching symbol.
  */
 export const DATASET_SYMBOL_RESOLVERS: ReadonlyArray<
-	readonly [(input: string) => boolean, DatasetSymbol]
+	readonly [(input: string) => boolean, DatasetKeyword]
 > = [
-	[checkForDatasetIsClimateNormals, DatasetSymbols.CLIMATE_NORMALS],
-	[checkForDatasetIsMarineClimateProjection, DatasetSymbols.MARINE_CLIMATE_PROJECTIONS],
-	[checkForDatasetIsS2D, DatasetSymbols.S2D],
-	[checkForDatasetIsStatisticallyDownscaledClimateProjection, DatasetSymbols.SDGCP],
+	checkForDatasetIsClimateNormals,
+	checkForDatasetIsMarineClimateProjection,
+	checkForDatasetIsS2D,
+	checkForDatasetIsStatisticallyDownscaledClimateProjection,
 ] as const;
 

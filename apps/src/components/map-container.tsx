@@ -55,8 +55,8 @@ import { InteractiveRegionOption } from '@/types/climate-variable-interface';
 import MarineClimateVariable from '@/lib/marine-climate-variable';
 import LowSkillLayer from '@/components/map-layers/low-skill-layer';
 
-import { DatasetSymbols } from '@/lib/dataset-symbol';
-import { selectDatasetSymbol } from '@/features/map/map-slice';
+import { DatasetKeywords } from '@/lib/data-models/climatedata-data-selector';
+import { selectDatasetKeyword } from '@/features/map/map-slice';
 
 interface MapContainerProps {
 	onMapReady: (map: L.Map) => void;
@@ -99,7 +99,9 @@ const MapContainer = (
 
 	const [locationModalContent, setLocationModalContent] = useState<React.ReactNode>(null);
 	const [selectedStation, setSelectedStation] = useState<Station | null>(null);
-	const currentDatasetSymbol = useAppSelector(selectDatasetSymbol);
+	const currentDatasetKeyword = useAppSelector(selectDatasetKeyword);
+
+	console.log(`MapContainer "${currentDatasetKeyword}"`);
 
 	const {
 		opacity: { labels: labelsOpacity },
@@ -118,12 +120,12 @@ const MapContainer = (
 	const showComparisonMap = !!(climateVariable?.getScenarioCompare() && climateVariable?.getScenarioCompareTo());
 
 	const showLandmassMask = climateVariable && climateVariable instanceof MarineClimateVariable;
-	const showLowSkillLayer = currentDatasetSymbol === DatasetSymbols.S2D;
+	const showLowSkillLayer = currentDatasetKeyword === DatasetKeywords.S2D;
 
 	const showHydrographyLayer = climateVariable &&
 		(
-			currentDatasetSymbol === DatasetSymbols.SDGCP ||
-			currentDatasetSymbol === DatasetSymbols.S2D
+			currentDatasetKeyword === DatasetKeywords.SDGCP ||
+			currentDatasetKeyword === DatasetKeywords.S2D
 		);
 	const showBoundsLayer = showHydrographyLayer;
 

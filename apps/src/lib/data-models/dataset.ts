@@ -2,13 +2,15 @@
  * @file Stable code-side names for the datasets that WordPress defines.
  *
  * A dataset groups climate variables, like a top-level folder. For example, the
- * *Climate Normals* dataset holds the `msc_climate_normals` variable. WordPress owns
- * the datasets, and a content editor can move a variable from one dataset to another
- * without a frontend release.
+ * *Seasonal to Decadal Forecasts* dataset holds the `&var=s2d_air_temp` variable.
+ * WordPress holds the list of datasets, and the variables in each.
+ * A content editor can move a variable from one dataset to another without a
+ * frontend release.
  *
- * The SPAs pick which dataset to show from the `&dataset=<id>` URL parameter. The
- * `<id>` is a WordPress `term_id`. Each WordPress install assigns its own, so one
- * dataset can have different ids on a local workspace, QA and production. Code
+ * Both SPAs need `&dataset=<id>` and `&var=<string>` in the URL. The `var` string
+ * is stable: the code and WordPress use the same strings. The `dataset` `<id>` is
+ * not. It is a WordPress `term_id`, and each WordPress install assigns its own, so
+ * one dataset can have different ids on a local workspace, QA and production. Code
  * cannot compare against it.
  *
  * Instead, this module looks for a fixed phrase in the dataset's English title, and

@@ -6,4 +6,4 @@ The "what data" fields are, by their URL names: `dataset`, `var`, `ver`, `th`, `
 
 The models are defined apart from React components, routes, the WordPress API layer, and Redux slices. Each module holds constants and pure functions, with as few imports as possible. Import from `@/lib/data-models`.
 
-- [`dataset.ts`](./dataset.ts) — the `dataset` URL field. Both SPAs need it in the URL, and its value is a number that WordPress provides. For now, the module gives only a stable way to know which dataset is current, so that code can check, for example, `currentDatasetKeyword === DatasetKeywords.S2D`.
+- [`dataset.ts`](./dataset.ts) — the `dataset` URL field. Along with `var`, it is one of the two fields that both SPAs need in the URL. For now, the module gives only a stable way to know which dataset is current, so that code can check, for example, `currentDatasetKeyword === DatasetKeywords.S2D`.

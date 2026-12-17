@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapDisplayType, MultilingualField, WMSParams } from '@/types/types';
+import { MapDisplayType, MultilingualField, WMSTileLayerOptions as WMSParams } from '@/types/types';
 
 export interface variableClassMap {
 	[key: string]: string;

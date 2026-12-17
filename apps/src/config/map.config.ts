@@ -1,7 +1,33 @@
 import L from 'leaflet';
-import type { LatLngExpression, LatLngBounds } from 'leaflet';
+import type {
+	LatLngTuple,
+	LatLngBounds,
+	MapOptions,
+} from 'leaflet';
 
-type WmsParam = { SLD_BODY: string, layers: string };
+interface OwnMapConfigType {
+	baseTileUrl: string;
+	labelsTileUrl: string;
+	landmassFilter: string;
+	defaultOpacity: number;
+	worldBounds: LatLngBounds;
+	bounds: LatLngBounds;
+}
+
+export type MapStateOptions =
+	Required<
+		Pick<
+			MapOptions,
+			  'center'
+			| 'maxZoom'
+			| 'minZoom'
+			| 'zoom'
+		>
+	>;
+
+export type MapConfigType =
+	& MapStateOptions
+	& OwnMapConfigType;
 
 const addCartoApiKeyIfAvailable = (url: string): string => {
 	// The API key is obtained from https://carto.com/basemaps/apikey/, and was added as a requirement by CARTO
@@ -25,21 +51,37 @@ const getLabelsTileUrl = (): string => {
 	return addCartoApiKeyIfAvailable(labelsUrl);
 };
 
-// Common map configuration
-export const MAP_CONFIG = {
-	// Center coordinates for Canada
-	center: [62.51231793838694, -98.48144531250001] as LatLngExpression,
+export const DEFAULT_ZOOM = 4;
 
-	// Canada bounds
-	bounds: L.latLngBounds(
-		L.latLng(41, -141.1),
-		L.latLng(83.6, -49.9)
-	) as LatLngBounds,
+export const DEFAULT_MIN_ZOOM = 3;
 
-	// Zoom settings
-	zoom: 4,
-	minZoom: 3,
-	maxZoom: 11,
+export const DEFAULT_MAX_ZOOM = 11;
+
+export const CANADA_CENTER: LatLngTuple = [
+	62.51231793838694,
+	-98.48144531250001,
+];
+
+export const CANADA_BOUNDS = L.latLngBounds(
+	L.latLng(41, -141.1),
+	L.latLng(83.6, -49.9),
+);
+
+/**
+ * World bounds (wider than Canada bounds)
+ */
+export const WORLD_BOUNDS = L.latLngBounds(
+	L.latLng(-60, -180),
+	L.latLng(85, 180),
+);
+
+export const MAP_CONFIG: MapConfigType = {
+	center: CANADA_CENTER,
+	bounds: CANADA_BOUNDS,
+
+	zoom: DEFAULT_ZOOM,
+	minZoom: DEFAULT_MIN_ZOOM,
+	maxZoom: DEFAULT_MAX_ZOOM,
 
 	// Base tiles
 	baseTileUrl: getBaseTileUrl(),
@@ -53,22 +95,13 @@ export const MAP_CONFIG = {
 	// Opacity settings for overlays
 	defaultOpacity: 1.0,
 
-	// World bounds (wider than Canada bounds)
-	worldBounds: L.latLngBounds(
-		L.latLng(-60, -180),
-		L.latLng(85, 180)
-	) as LatLngBounds
-};
-
-// Layer keys for WMS services
-export const LAYER_KEYS = {
-	landmass: "CDC:landmass"
+	worldBounds: WORLD_BOUNDS,
 };
 
 // SLD definitions to style WMS landmass layer for sea level
 // @see: https://docs.geoserver.org/main/en/user/styling/sld/cookbook/lines.html#example-lines-layer
 export const SLD_STYLES = {
-	landmass: `<?xml version="1.0" encoding="UTF-8"?>
+	LIGHT_GRAY_FILL: `<?xml version="1.0" encoding="UTF-8"?>
 <sld:StyledLayerDescriptor version="1.0.0"
 	xmlns="http://www.opengis.net/sld"
 	xmlns:sld="http://www.opengis.net/sld"
@@ -98,6 +131,50 @@ export const SLD_STYLES = {
 </sld:StyledLayerDescriptor>`
 };
 
-export const WMS_PARAMS: { landmass: WmsParam } = {
-	landmass: { SLD_BODY: SLD_STYLES.landmass, layers: '' }
+export const LayerNames = {
+	LANDMASS:               'landmass',
+	/**
+	 * The HYDROGRAPHY layer displayed by default.
+	 */
+	HYDROGRAPHY_CANADA_USA: 'hydrography naturalearth-canada-usa-extended',
+	HYDROGRAPHY_CANADA:     'hydrography naturalearth-canada-extended',
+	BOUNDARIES:             'boundaries',
+} as const;
+
+export type LayerName = typeof LayerNames[keyof typeof LayerNames];
+
+/**
+ * Config for one `L.TileLayer.WMS` the app builds through react-leaflet's
+ * `WMSTileLayer`.
+ *
+ * Each `LayerConfig` needs stable object identity. react-leaflet's
+ * `WMSTileLayer` calls `layer.setParams(props.params)` whenever
+ * `props.params !== prevProps.params`, and `L.TileLayer.WMS.setParams` calls
+ * `redraw()` internally, so a fresh object literal per render reloads the
+ * tiles every time. Passing the module constant `LAYER_CONFIGS[key]` straight
+ * to `<WMSTileLayer params={LAYER_CONFIGS[key]} />` keeps the same reference
+ * across renders and skips that reload.
+ *
+ * `L.WMSParams` defines `layers` as mandatory. It leaves `SLD_BODY`
+ * undeclared, but `L.TileLayer.WMS` forwards unknown keys as WMS query
+ * parameters with their case unchanged, which is how `SLD_BODY` reaches
+ * GeoServer. `LayerConfig` therefore intersects
+ * `L.WMSParams & { SLD_BODY?: string }`.
+ */
+export type LayerConfig = L.WMSParams & { SLD_BODY?: string };
+
+export const LAYER_CONFIGS: Record<LayerName, LayerConfig> = {
+	[LayerNames.LANDMASS]: {
+		layers: 'CDC:landmass',
+		SLD_BODY: SLD_STYLES.LIGHT_GRAY_FILL,
+	},
+	[LayerNames.HYDROGRAPHY_CANADA_USA]: {
+		layers: 'CDC:lakes-10m-naturalearth-canada-usa-extended',
+	},
+	[LayerNames.HYDROGRAPHY_CANADA]: {
+		layers: 'CDC:lakes-10m-naturalearth-canada-extended',
+	},
+	[LayerNames.BOUNDARIES]: {
+		layers: 'CDC:canada-boundaries-gpkg-mercator',
+	},
 };

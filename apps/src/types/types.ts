@@ -955,15 +955,38 @@ export type MapActionType = {
 };
 
 /**
- * Represents the parameters for the WMS layer.
+ * Options for a WMS tile layer the map constructs through Leaflet.
+ *
+ * The type extends Leaflet's {@link L.WMSOptions}, which itself extends
+ * `L.TileLayerOptions`. The local name `WMSTileLayerOptions` keeps the
+ * tile-layer nature visible at every import site.
+ *
+ * `components/map-layers/variable-layer.ts` builds the object, then each
+ * climate-variable subclass mutates it through its `updateMapWMSParams`
+ * hook before the single Leaflet call site:
+ *
+ *     L.tileLayer.wms(geoserverUrl, options)
+ *
+ * No `setParams` call exists in the apps source — the map rebuilds the
+ * layer whenever an input changes.
+ *
+ * Leaflet uses the options two ways. Most fields travel to the WMS
+ * server as query-string parameters on the tile URL (`format`, `layers`,
+ * `styles`, `transparent`, `version`, `TIME`, `sld_body`). The rest
+ * configure the tile layer itself (`opacity`, `pane`, `bounds`).
+ * `tiled` is app-local, not read by Leaflet.
+ *
+ * Leaflet does not change the case of query-string keys, so an uppercase
+ * field like `TIME` reaches the server as `TIME`, not `time`.
  */
-export interface WMSParams {
+export interface WMSTileLayerOptions extends L.WMSOptions {
 	format: string;
 	transparent: boolean;
-	tiled: boolean;
 	version: string;
 	layers: string;
 	styles?: string;
+	/** App-local, not forwarded to the WMS server. */
+	tiled: boolean;
 	TIME?: string;
 	opacity: number;
 	pane: string;

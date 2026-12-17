@@ -51,6 +51,10 @@ import {
 	CANADA_CENTER,
 	MAP_OPACITY_MIN,
 } from '@/lib/constants';
+import {
+	DATASET_SYMBOL_RESOLVERS,
+	type DatasetKeyword,
+} from '@/lib/data-models';
 import { RootState } from '@/app/store';
 
 const defaultTimePeriodEnd = Math.min(
@@ -271,6 +275,19 @@ export const selectSelectedLocationTitle = createSelector(
 			? current
 			: null;
 		return loc?.title ?? null;
+	},
+);
+
+/** Resolve the current dataset from `state.map.dataset.title.en` to its stable `DatasetKeyword` symbol. */
+export const selectDatasetKeyword = createSelector(
+	[
+		(state: RootState) => state.map.dataset,
+	],
+	(
+		currentDataset,
+	): DatasetKeyword | undefined => {
+		const title = currentDataset?.title?.en ?? '';
+		return DATASET_SYMBOL_RESOLVERS.find(([check]) => check(title))?.[1];
 	},
 );
 

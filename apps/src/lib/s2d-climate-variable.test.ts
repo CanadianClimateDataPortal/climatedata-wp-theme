@@ -5,7 +5,7 @@ import {
 	ForecastTypes,
 	S2DFrequencyTypes,
 } from '@/types/climate-variable-interface';
-import { WMSParams } from '@/types/types';
+import { WMSTileLayerOptions as WMSParams } from '@/types/types';
 import L from 'leaflet';
 
 /**

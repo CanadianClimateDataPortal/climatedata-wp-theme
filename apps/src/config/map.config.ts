@@ -168,6 +168,6 @@ export const LAYER_CONFIGS: Record<LayerName, LayerConfig> = {
 		layers: 'CDC:lakes-10m-naturalearth-canada-usa-extended',
 	},
 	[LayerNames.BOUNDARIES]: {
-		layers: 'CDC:canada-boundaries',
+		layers: 'CDC:canada-boundaries-gpkg-mercator',
 	},
 };

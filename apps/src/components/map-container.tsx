@@ -101,8 +101,6 @@ const MapContainer = (
 	const [selectedStation, setSelectedStation] = useState<Station | null>(null);
 	const currentDatasetKeyword = useAppSelector(selectDatasetKeyword);
 
-	console.log(`MapContainer "${currentDatasetKeyword}"`);
-
 	const {
 		opacity: { labels: labelsOpacity },
 		mapCoordinates,

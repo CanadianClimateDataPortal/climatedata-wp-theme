@@ -1,46 +1,50 @@
 /**
- * Maps the current dataset, as it comes from WordPress, to a stable code-side symbol.
+ * @file Stable code-side names for the datasets that WordPress defines.
  *
- * The SPAs pick which dataset to show from the `&dataset=<id>` URL parameter.
- * WordPress owns the dataset content, and a variable can move from one dataset
- * to another without a frontend release. The `&dataset=<id>` value is a WordPress
- * `term_id`, per-deployment, so it cannot anchor a stable reference in code.
+ * A dataset groups climate variables, like a top-level folder. For example, the
+ * *Climate Normals* dataset holds the `msc_climate_normals` variable. WordPress owns
+ * the datasets, and a content editor can move a variable from one dataset to another
+ * without a frontend release.
+ *
+ * The SPAs pick which dataset to show from the `&dataset=<id>` URL parameter. The
+ * `<id>` is a WordPress `term_id`. Each WordPress install assigns its own, so one
+ * dataset can have different ids on a local workspace, QA and production. Code
+ * cannot compare against it.
+ *
+ * Instead, this module looks for a fixed phrase in the dataset's English title, and
+ * uses that phrase as the name that code compares against.
  */
 
 /**
- * Words that must be present in english translation title of the *Climate Normals* dataset.
+ * Phrase that the English title of the *Climate Normals* dataset contains.
  */
 const CLIMATE_NORMALS = 'CLIMATE NORMALS' as const;
 
 /**
- * Words that must be present in english translation title of the *Marine Climate Projections* dataset.
+ * Phrase that the English title of the *Marine Climate Projections* dataset contains.
  */
 const MARINE_CLIMATE_PROJECTIONS = 'MARINE CLIMATE PROJECTIONS' as const;
 
 /**
- * Words that must be present in english translation title of the *Seasonal to Decadal Forecasts* dataset.
+ * Phrase that the English title of the *Seasonal to Decadal Forecasts* dataset contains.
  */
 const S2D = 'SEASONAL TO DECADAL' as const;
 
 /**
- * Words that must be present in english translation title of the  *Statistically Downscaled Global Climate Projections* dataset.
+ * Phrase that the English title of the *Statistically Downscaled Global Climate Projections* dataset contains.
  */
 const SDGCP = 'STATISTICALLY DOWNSCALED GLOBAL CLIMATE PROJECTIONS' as const;
 
 /**
- * Symbols for the datasets that code can branch on.
+ * Names for the datasets that code can branch on.
  *
- * Each value has two uses. It is the symbol that code compares, as in
- * `symbol === DatasetKeywords.S2D`. It is also the list of words that the predicate
- * for that dataset looks for in the English title from WordPress.
+ * Each value has two uses. It is the name that code compares, as in
+ * `keyword === DatasetKeywords.S2D`. It is also the phrase that the predicate
+ * for that dataset looks for in the English title from WordPress. The match needs
+ * the words in this order, next to each other, in any letter case.
  *
- * A title matches when it contains every word, in any order and in any letter
- * case. WordPress owns the title and a content editor can reword it, so the
- * match needs only these words and not the full title.
- *
- * A word also matches inside a longer word: `DECAD` accepts "Decadal" and
- * "Decade". A short word keeps the match through more rewordings, and each
- * added word makes the match more strict.
+ * If a content editor rewords a title so that it no longer contains its phrase,
+ * the match fails, and code finds no keyword for that dataset.
  */
 export const DatasetKeywords = {
 	CLIMATE_NORMALS,
@@ -82,10 +86,10 @@ export const checkForDatasetIsStatisticallyDownscaledClimateProjection =
 	buildCorrectTypeIsser(SDGCP);
 
 /**
- * Pairs each dataset-title predicate with the code-side `DatasetName`
- * symbol it matches. Code that needs to know which dataset is currently
- * selected reads this list through the `selectDatasetKeyword` selector on
- * the map slice, which iterates and returns the first matching symbol.
+ * Pairs each dataset-title predicate with the `DatasetKeyword` it matches.
+ * Code that needs the current dataset reads it through the `selectDatasetKeyword`
+ * selector on the map slice. That selector returns the keyword of the first
+ * predicate that accepts the title, or `undefined` when none does.
  */
 export const DATASET_SYMBOL_RESOLVERS: ReadonlyArray<
 	readonly [(input: string) => boolean, DatasetKeyword]

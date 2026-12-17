@@ -286,8 +286,8 @@ export const selectDatasetKeyword = createSelector(
 	(
 		currentDataset,
 	): DatasetKeyword | undefined => {
-		const DatasetKeyword = currentDataset?.title?.en ?? '';
-		return DATASET_SYMBOL_RESOLVERS.find(([check]) => check(DatasetKeyword))?.[1];
+		const title = currentDataset?.title?.en ?? '';
+		return DATASET_SYMBOL_RESOLVERS.find(([check]) => check(title))?.[1];
 	},
 );
 

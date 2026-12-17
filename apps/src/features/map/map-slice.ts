@@ -54,7 +54,7 @@ import {
 import {
 	DATASET_SYMBOL_RESOLVERS,
 	type DatasetKeyword,
-} from '@/lib/data-models/climatedata-data-selector';
+} from '@/lib/data-models';
 import { RootState } from '@/app/store';
 
 const defaultTimePeriodEnd = Math.min(

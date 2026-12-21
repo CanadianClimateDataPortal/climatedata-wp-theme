@@ -29,7 +29,7 @@ import {
 	ThresholdInterface,
 } from '@/types/climate-variable-interface';
 import { getDefaultFrequency, getFrequencyType, utc } from '@/lib/utils';
-import { MapDisplayType, WMSParams } from '@/types/types';
+import { MapDisplayType, WMSTileLayerOptions as WMSParams } from '@/types/types';
 
 /**
  * Preferred default emissions scenario per model version (CLIM-1096).

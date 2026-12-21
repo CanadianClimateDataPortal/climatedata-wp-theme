@@ -11,7 +11,6 @@ import {
 	TileLayer,
 	WMSTileLayer,
 } from 'react-leaflet';
-import { LAYER_KEYS, MAP_CONFIG, WMS_PARAMS } from '@/config/map.config';
 import 'leaflet.vectorgrid';
 import L from 'leaflet';
 
@@ -40,16 +39,24 @@ import {
 	CANADA_BOUNDS,
 	DEFAULT_MAX_ZOOM,
 	DEFAULT_MIN_ZOOM,
+	LAYER_CONFIGS,
+	LayerNames,
+	MAP_CONFIG,
+} from '@/config/map.config';
+import {
 	GEOSERVER_BASE_URL,
 	SIDEBAR_WIDTH,
 } from '@/lib/constants';
+
 import { LOCATION_MODAL_POSITION_CLASS_NAMES } from '@/lib/location-modal-class-names';
 import { LocationModalContent } from '@/components/map-layers/location-modal-content';
 import { SelectedLocationInfo, Station } from '@/types/types';
 import { InteractiveRegionOption } from '@/types/climate-variable-interface';
 import MarineClimateVariable from '@/lib/marine-climate-variable';
 import LowSkillLayer from '@/components/map-layers/low-skill-layer';
-import S2DClimateVariable from '@/lib/s2d-climate-variable';
+
+import { DatasetKeywords } from '@/lib/data-models';
+import { selectDatasetKeyword } from '@/features/map/map-slice';
 
 interface MapContainerProps {
 	onMapReady: (map: L.Map) => void;
@@ -92,10 +99,11 @@ const MapContainer = (
 
 	const [locationModalContent, setLocationModalContent] = useState<React.ReactNode>(null);
 	const [selectedStation, setSelectedStation] = useState<Station | null>(null);
+	const currentDatasetKeyword = useAppSelector(selectDatasetKeyword);
 
 	const {
 		opacity: { labels: labelsOpacity },
-		mapCoordinates
+		mapCoordinates,
 	} = useAppSelector((state) => state.map);
 
 	const { climateVariable } = useClimateVariable();
@@ -110,7 +118,26 @@ const MapContainer = (
 	const showComparisonMap = !!(climateVariable?.getScenarioCompare() && climateVariable?.getScenarioCompareTo());
 
 	const showLandmassMask = climateVariable && climateVariable instanceof MarineClimateVariable;
-	const showLowSkillLayer = climateVariable && climateVariable instanceof S2DClimateVariable;
+	const showLowSkillLayer = currentDatasetKeyword === DatasetKeywords.S2D;
+
+	const showHydrographyLayer = climateVariable &&
+		(
+			currentDatasetKeyword === DatasetKeywords.SDGCP ||
+			currentDatasetKeyword === DatasetKeywords.S2D
+		);
+	const showBoundsLayer = showHydrographyLayer;
+
+	let hydrographyLayerWiderOrCanadaOnly: 'canada-usa' | 'canada' = 'canada-usa';
+	if (
+		climateVariable &&
+		(
+			currentDatasetKeyword === DatasetKeywords.S2D ||
+			['spei_3', 'spei_12', 'days_humidex_above_threshold'].includes(climateVariable?.getId() ?? '')
+		)
+	) {
+		// Canada only because the variables and datasets are known to not cover outside Canada's territory
+		hydrographyLayerWiderOrCanadaOnly = 'canada';
+	}
 
 	const scenarioLabel = appConfig.scenarios.find(item => item.value === scenario)?.label ?? scenario;
 
@@ -315,12 +342,41 @@ const MapContainer = (
 				<LowSkillLayer pane="aboveRaster"/>
 			)}
 
+			{showBoundsLayer && (
+				<WMSTileLayer
+					url={`${GEOSERVER_BASE_URL}/geoserver/wms`}
+					params={LAYER_CONFIGS[LayerNames.BOUNDARIES]}
+					format="image/png"
+					transparent={true}
+					version="1.1.1"
+					pane="aboveGrid"
+					opacity={0.4}
+					bounds={CANADA_BOUNDS}
+				/>
+			)}
+
+			{showHydrographyLayer && (
+				<WMSTileLayer
+					url={`${GEOSERVER_BASE_URL}/geoserver/wms`}
+					params={
+						hydrographyLayerWiderOrCanadaOnly == 'canada-usa'
+							? LAYER_CONFIGS[LayerNames.HYDROGRAPHY_CANADA_USA]
+							: LAYER_CONFIGS[LayerNames.HYDROGRAPHY_CANADA]
+					}
+					format="image/png"
+					transparent={true}
+					version="1.1.1"
+					pane="aboveGrid"
+					opacity={0.4}
+					bounds={CANADA_BOUNDS}
+				/>
+			)}
+
 			{/* Landmass layer for marine data, with transparent oceans */}
 			{showLandmassMask && (
 				<WMSTileLayer
 					url={`${GEOSERVER_BASE_URL}/geoserver/wms`}
-					layers={LAYER_KEYS.landmass}
-					params={WMS_PARAMS.landmass}
+					params={LAYER_CONFIGS[LayerNames.LANDMASS]}
 					format="image/png"
 					transparent={true}
 					version="1.1.1"

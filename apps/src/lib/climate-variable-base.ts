@@ -295,6 +295,7 @@ class ClimateVariableBase implements ClimateVariableInterface {
 	}
 
 	getGridType(): string | null {
+		// GridTypes
 		return this._config.gridType ?? null
 	}
 

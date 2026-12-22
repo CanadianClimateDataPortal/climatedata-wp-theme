@@ -9,6 +9,7 @@ import { VersionsDropdown } from '@/components/sidebar-menu-items/versions-dropd
 import { SidebarSeparator } from '@/components/ui/sidebar';
 
 import { useClimateVariable } from '@/hooks/use-climate-variable';
+import { useVersionField } from '@/hooks/use-version-field';
 
 import {
 	FrequencyDisplayModeOption,
@@ -22,7 +23,7 @@ export default function SidebarInnerProjection() {
 	const { climateVariable } = useClimateVariable();
 
 	// Show version dropdown if the climate variable has versions
-	const showVersionDropdown = (climateVariable?.getVersions()?.length ?? 0) > 0;
+	const showVersionDropdown = useVersionField().view !== 'not-applicable';
 	// We don't need to show if there's only 1 option.
 	const showThreshold = climateVariable && climateVariable.getThresholds() && climateVariable.getThresholds().length > 1;
 

@@ -1,6 +1,9 @@
 import React from "react";
 import { __ } from '@/context/locale-provider';
 import { useClimateVariable } from "@/hooks/use-climate-variable";
+import { useVersionField } from "@/hooks/use-version-field";
+import { useAppDispatch } from "@/app/hooks";
+import { userPickedField } from "@/features/what-is-currently-selected-by-user";
 
 import { SidebarMenuItem } from "@/components/ui/sidebar";
 import Dropdown from "@/components/ui/dropdown";
@@ -18,13 +21,26 @@ const VersionsTooltip = () => (
  */
 const VersionsDropdown: React.FC = () => {
 	const { climateVariable, setVersion, setScenarioCompare, setScenarioCompareTo } = useClimateVariable();
+	const field = useVersionField();
+	const dispatch = useAppDispatch();
+
+	// The parent shows this control only when versions apply; this guard
+	// keeps it hidden if it is rendered anywhere else.
+	if (field.view === 'not-applicable') {
+		return null;
+	}
 
 	const options = appConfig.versions.filter((version) =>
-		climateVariable?.getVersions()?.includes(version.value)
+		field.options.includes(version.value)
 	);
 
 	const handleChange = (value: string) => {
-		const isShownVersion = value === climateVariable?.getVersion();
+		dispatch(userPickedField({
+			field: 'ver',
+			value,
+		}));
+
+		const isShownVersion = value === field.value;
 
 		setVersion(value);
 
@@ -44,7 +60,7 @@ const VersionsDropdown: React.FC = () => {
 				key={climateVariable?.getId()}
 				label={__('Versions')}
 				options={options}
-				value={climateVariable?.getVersion() ?? undefined}
+				value={field.value}
 				onChange={handleChange}
 				tooltip={<VersionsTooltip />}
 			/>

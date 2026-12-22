@@ -243,6 +243,16 @@ class S2DClimateVariable extends RasterPrecalculatedClimateVariable {
 	getScenarios(): string[] {
 		return [];
 	}
+
+	getVersions(): string[] {
+		// The parent class getVersions fallback gives version if we do not do this
+		return [];
+	}
+
+	getVersion(): string | null {
+		// We want to make sure the configuration or parent class returns a version.
+		return null;
+	}
 }
 
 export default S2DClimateVariable;

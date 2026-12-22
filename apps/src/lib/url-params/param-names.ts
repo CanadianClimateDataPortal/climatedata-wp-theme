@@ -35,3 +35,5 @@ export const URL_PARAMS = {
 	LONGITUDE: 'lng',
 	ZOOM_LEVEL: 'zoom',
 } as const;
+
+

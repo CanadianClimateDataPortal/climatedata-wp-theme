@@ -15,7 +15,6 @@ import 'highcharts/highcharts-more';
 import 'highcharts/modules/exporting';
 import 'highcharts/modules/export-data';
 import 'highcharts/modules/offline-exporting';
-import { CircleIcon, CheckCircle, Circle, CircleCheck } from 'lucide-react';
 import { sprintf } from "@wordpress/i18n";
 
 import { cn } from '@/lib/utils';
@@ -70,22 +69,6 @@ interface TooltipPoint extends Point {
 	high?: number;
 }
 
-type CheckBoxIconStateProps = {
-	active: boolean;
-}
-
-const CheckBoxIconState = (
-	props: CheckBoxIconStateProps,
-) => {
-	const {
-		active,
-	} = props;
-	return (
-		<>
-		{(active ? <CircleCheck></CircleCheck> : <CircleIcon></CircleIcon>)}
-		</>
-	)
-}
 /**
  * Update a Highcharts options object to show "Climate Zone" coloured bands.
  *
@@ -662,6 +645,71 @@ const ClimateDataChart: React.FC<{
 					type: 'x'
 				},
 				panKey: 'shift',
+				events: {
+					// Draw a visual checkbox on each legend item: the tick
+					// shows the series is visible on the chart; the empty box
+					// shows it is hidden. Click bubbles through the box and
+					// tick to the legend item group's own click handler, so
+					// toggling still happens exactly once.
+					// @see CLIM-1456
+					render: function () {
+						const legend = this.legend as Highcharts.Legend & { symbolHeight?: number };
+						const allItems = legend?.allItems;
+						if (!allItems) return;
+						const renderer = this.renderer;
+						const symbolHeight = legend.symbolHeight ?? 12;
+						const boxX = 17;
+						const boxY = Math.max(0, Math.floor(symbolHeight / 2) - 5);
+						allItems.forEach((item) => {
+							const li = (item as unknown as {
+								legendItem?: {
+									group?: Highcharts.SVGElement;
+									checkboxIcon?: {
+										box: Highcharts.SVGElement;
+										tick: Highcharts.SVGElement;
+									};
+								};
+							}).legendItem;
+							const group = li?.group;
+							if (!li || !group) return;
+							let cache = li.checkboxIcon;
+							// A legend.update() destroys and recreates the
+							// item group; the cached nodes then live in a
+							// detached parent. Recreate when that happens.
+							if (cache && cache.box.element.parentNode !== group.element) {
+								cache = undefined;
+								li.checkboxIcon = undefined;
+							}
+							if (!cache) {
+								const box = renderer
+									.rect(boxX, boxY, 10, 10, 2)
+									.attr({
+										'stroke-width': 1,
+										stroke: '#666',
+										fill: '#fff',
+									})
+									.add(group);
+								const tick = renderer
+									.path([
+										['M', boxX + 2, boxY + 5],
+										['L', boxX + 4, boxY + 7],
+										['L', boxX + 9, boxY + 2],
+									])
+									.attr({
+										'stroke-width': 1.5,
+										stroke: '#111',
+										fill: 'none',
+									})
+									.add(group);
+								cache = { box, tick };
+								li.checkboxIcon = cache;
+							}
+							cache.tick.attr({
+								visibility: (item as { visible?: boolean }).visible ? 'visible' : 'hidden',
+							});
+						});
+					},
+				},
 			},
 			exporting: {
 				filename: getExportFilename(),
@@ -720,6 +768,10 @@ const ClimateDataChart: React.FC<{
 				text: '',
 			},
 			legend: {
+				// Reserve space between the series symbol and the label for the
+				// SVG checkbox drawn in chart.events.render below.
+				// @see CLIM-1456
+				symbolPadding: 24,
 				itemHiddenStyle: {
 					color: '#cccccc',
 					textDecoration: 'none',
